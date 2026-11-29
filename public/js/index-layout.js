@@ -80,7 +80,7 @@
           mediaVideo.hidden = false;
           mediaVideo.src = trigger.dataset.videoSrc;
           mediaVideo.load();
-          mediaVideo.play().catch(() => {});
+          mediaVideo.play().catch(() => { });
         }
         if (mediaTitle) {
           mediaTitle.textContent = trigger.dataset.mediaTitle || 'Video del Consejo';
@@ -134,7 +134,7 @@
             mediaVideo.hidden = false;
             mediaVideo.src = src;
             mediaVideo.load();
-            mediaVideo.play().catch(() => {});
+            mediaVideo.play().catch(() => { });
           }
         } else {
           if (mediaVideo) {
@@ -174,7 +174,7 @@
         const activeItem = heroCarouselElement.querySelector('.carousel-item.active');
         const video = activeItem?.querySelector('video.carousel-media');
         if (video) {
-          video.play().catch(() => {});
+          video.play().catch(() => { });
         }
       };
 
@@ -184,8 +184,8 @@
         if (enteringVideo) {
           try {
             enteringVideo.currentTime = 0;
-          } catch (_) {}
-          enteringVideo.play().catch(() => {});
+          } catch (_) { }
+          enteringVideo.play().catch(() => { });
         }
       });
 
@@ -235,7 +235,10 @@
         '.login-hero-card',
         '.video-card',
         '.stat',
-        '.timeline-card'
+        '.timeline-card',
+        '.vista2-feature-card',
+        '.vista2-org-item',
+        '.vista2-map-demo'
       ];
 
       const cards = document.querySelectorAll(cardSelectors.join(', '));

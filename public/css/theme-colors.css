@@ -2,71 +2,83 @@
  * ==============================================================================
  * PALETA Y CONFIGURACIÓN CENTRAL DE COLORES — CONSEJO COMUNITARIO
  * ==============================================================================
- * ARCHIVO ÚNICO DE CONTROL DE COLOR.
+ * ARCHIVO ÚNICO DE CONTROL DE COLOR (Hallmark Tokenized System).
  * - Azul Institucional Claro: #2D51AD
- * - Blanco / Lienzo Neutro:  #FFFFFF / #F8FAFC
- * - Café Institucional:      #6D4C3D
- * - Amarillo / Oro Cálido:   #F5CD6D
+ * - Blanco Tinte Marca:       #FDFDFE / #F7F9FC
+ * - Café Institucional:       #6D4C3D
+ * - Amarillo / Oro Cálido:    #F5CD6D
  * ==============================================================================
  */
 
 :root {
-   /* ============================================================================
+  /* ============================================================================
      1. COLOR PRINCIPAL (Azul Institucional Claro #2D51AD)
      ============================================================================ */
-   --brand-primary: #2d51ad;
-   --brand-primary-rgb: 45, 81, 173;
+  --brand-primary: #2d51ad;
+  --brand-primary-rgb: 45, 81, 173;
 
-   /* ============================================================================
-     2. COLOR SECUNDARIO 1 (Blanco Puro & Lienzo Limpio)
+  /* ============================================================================
+     2. COLOR SECUNDARIO 1 (Blanco Tinte Marca & Lienzo Limpio)
      ============================================================================ */
-   --brand-secondary: #f8fafc;
-   --brand-secondary-rgb: 248, 250, 252;
+  --brand-secondary: #f7f9fc;
+  --brand-secondary-rgb: 247, 249, 252;
+  --surface-white: #fdfdfe;
+  --surface-ink: #122147;
+  --surface-muted: #52617c;
+  --surface-obsidian: #0d1528;
 
-   /* ============================================================================
+  /* ============================================================================
      3. COLOR SECUNDARIO 2 (Oro Cálido / Amarillo Acento) & CAFÉ INSTITUCIONAL
      ============================================================================ */
-   --brand-accent: #f5cd6d;
-   --brand-accent-rgb: 245, 205, 109;
-   --brand-cafe: #6d4c3d;
-   --brand-cafe-rgb: 109, 76, 61;
-   --brand-cafe-light: #8d6e63;
-   --brand-cafe-dark: #4e342e;
+  --brand-accent: #f5cd6d;
+  --brand-accent-rgb: 245, 205, 109;
+  --brand-cafe: #6d4c3d;
+  --brand-cafe-rgb: 109, 76, 61;
+  --brand-cafe-light: #8d6e63;
+  --brand-cafe-dark: #4e342e;
+  --brand-orange: #ea580c;
+  --brand-orange-light: #f97316;
 
-   /* ============================================================================
+  /* ============================================================================
+     TIPOGRAFÍA DEL SISTEMA
+     ============================================================================ */
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-admin: 'Outfit', 'Manrope', system-ui, -apple-system, sans-serif;
+
+  /* ============================================================================
      FONDO NEUTRO & VARIABLES DE RELIEVE
      ============================================================================ */
-   --bg-canvas: #ffffff;
-   --bg-canvas-rgb: 255, 255, 255;
-   --relief-groove-shadow: rgba(45, 81, 173, 0.10);
-   --relief-groove-light: rgba(255, 255, 255, 0.95);
-   --relief-dot-glow: rgba(245, 205, 109, 0.55);
-   --card-elevated-bg: rgba(255, 255, 255, 0.95);
-   --card-elevated-shadow: 0 14px 34px rgba(45, 81, 173, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --bg-canvas: #fdfdfe;
+  --bg-canvas-rgb: 253, 253, 254;
+  --relief-groove-shadow: rgba(45, 81, 173, 0.10);
+  --relief-groove-light: rgba(255, 255, 255, 0.95);
+  --relief-dot-glow: rgba(245, 205, 109, 0.55);
+  --card-elevated-bg: rgba(253, 253, 254, 0.95);
+  --card-elevated-shadow: 0 14px 34px rgba(45, 81, 173, 0.08), 0 2px 6px rgba(18, 33, 71, 0.04);
 
-   /* ============================================================================
+  /* ============================================================================
      DERIVADOS CALCULADOS AUTOMÁTICAMENTE
      ============================================================================ */
-   --brand-primary-dark: #1e3a8a;
-   --brand-primary-light: #476fd1;
-   --brand-secondary-light: #ffffff;
-   --brand-secondary-muted: #64748b;
-   --brand-accent-hover: #eab949;
-   --brand-accent-glow: rgba(var(--brand-accent-rgb), 0.38);
+  --brand-primary-dark: #1e3a8a;
+  --brand-primary-light: #476fd1;
+  --brand-secondary-light: #fdfdfe;
+  --brand-secondary-muted: var(--surface-muted);
+  --brand-accent-hover: #eab949;
+  --brand-accent-glow: rgba(var(--brand-accent-rgb), 0.38);
 
-   /* Variables Semánticas del Sistema */
-   --ink: #1e293b;
-   --paper: #ffffff;
-   --gold: var(--brand-accent);
-   --text-main: #1e293b;
-   --text-muted: #526071;
-   --line: rgba(var(--brand-primary-rgb), 0.12);
-   --line-strong: rgba(var(--brand-primary-rgb), 0.22);
-   --shadow: 0 20px 60px rgba(var(--brand-primary-rgb), 0.08);
+  /* Variables Semánticas del Sistema */
+  --ink: var(--surface-ink);
+  --paper: var(--surface-white);
+  --gold: var(--brand-accent);
+  --text-main: var(--surface-ink);
+  --text-muted: var(--surface-muted);
+  --line: rgba(var(--brand-primary-rgb), 0.12);
+  --line-strong: rgba(var(--brand-primary-rgb), 0.22);
+  --shadow: 0 20px 60px rgba(var(--brand-primary-rgb), 0.08);
 
-   /* Primitivas de Glassmorphism */
-   --glass-bg: rgba(255, 255, 255, 0.85);
-   --glass-border: rgba(255, 255, 255, 0.72);
-   --glass-border-accent: rgba(var(--brand-accent-rgb), 0.50);
-   --glass-blur: blur(16px);
+  /* Primitivas de Glassmorphism */
+  --glass-bg: rgba(253, 253, 254, 0.85);
+  --glass-border: rgba(253, 253, 254, 0.72);
+  --glass-border-accent: rgba(var(--brand-accent-rgb), 0.50);
+  --glass-blur: blur(16px);
 }

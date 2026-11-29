@@ -312,15 +312,21 @@ class CommunityFeaturesTest extends TestCase
             'password' => 'secret123',
         ])->assertSessionHasErrors('g-recaptcha-response');
 
-        // Con puntaje menor al umbral debe fallar validación
         Http::fake([
-            'https://www.google.com/recaptcha/api/siteverify' => Http::response([
-                'success' => true,
-                'score' => 0.2,
-                'action' => 'login',
-            ], 200),
+            'https://www.google.com/recaptcha/api/siteverify' => Http::sequence()
+                ->push([
+                    'success' => true,
+                    'score' => 0.2,
+                    'action' => 'login',
+                ], 200)
+                ->push([
+                    'success' => true,
+                    'score' => 0.9,
+                    'action' => 'login',
+                ], 200),
         ]);
 
+        // Con puntaje menor al umbral debe fallar validación
         $this->post('/login', [
             'email' => $user->email,
             'password' => 'secret123',
@@ -328,14 +334,6 @@ class CommunityFeaturesTest extends TestCase
         ])->assertSessionHasErrors('g-recaptcha-response');
 
         // Con token válido verificado por Google API y puntaje suficiente debe iniciar sesión
-        Http::fake([
-            'https://www.google.com/recaptcha/api/siteverify' => Http::response([
-                'success' => true,
-                'score' => 0.9,
-                'action' => 'login',
-            ], 200),
-        ]);
-
         $this->post('/login', [
             'email' => $user->email,
             'password' => 'secret123',

@@ -97,6 +97,12 @@
                     <button type="submit" class="btn btn-main w-100 justify-content-center py-3 fs-6">
                         <i class="bi bi-box-arrow-in-right me-2"></i> {{ __('Iniciar Sesión') }}
                     </button>
+
+                    @if (config('services.recaptcha.enabled') && config('services.recaptcha.site_key'))
+                        <div class="text-center mt-3 small text-muted" style="font-size: 0.75rem;">
+                            <i class="bi bi-shield-check text-success me-1"></i> Protegido por Google reCAPTCHA v3
+                        </div>
+                    @endif
                 </form>
 
                 @if (Route::has('register'))

@@ -220,9 +220,9 @@ class IndexLayoutTest extends TestCase
      */
     public function test_relief_dividers_and_flat_neutral_background_in_both_versions_and_all_views(): void
     {
-        // 1. Verify CSS definition of clean white background #ffffff and relief with dota effect
+        // 1. Verify CSS definition of clean brand-tinted white background #fdfdfe and relief with dota effect
         $themeColors = file_get_contents(public_path('css/theme-colors.css'));
-        $this->assertStringContainsString('#ffffff', $themeColors);
+        $this->assertStringContainsString('#fdfdfe', $themeColors);
         $this->assertStringContainsString('--relief-groove-shadow', $themeColors);
 
         $css = file_get_contents(public_path('css/index-layout.css'));
