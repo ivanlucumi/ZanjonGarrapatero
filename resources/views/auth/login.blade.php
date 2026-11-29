@@ -46,7 +46,7 @@
                     </p>
                 </div>
 
-                <form method="POST" action="{{ route('login') }}" novalidate>
+                <form id="login-form" method="POST" action="{{ route('login') }}" novalidate>
                     @csrf
 
                     <div class="form-glass-group mb-3">
@@ -86,15 +86,13 @@
                         @endif
                     </div>
 
-                    {{-- Google reCAPTCHA v2 ("No soy un robot") --}}
-                    <div class="mb-4 d-flex flex-column align-items-center">
-                        <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-                        @error('g-recaptcha-response')
-                            <div class="form-glass-feedback mt-2 text-center">
-                                <strong>{{ $message }}</strong>
-                            </div>
-                        @enderror
-                    </div>
+                    {{-- Google reCAPTCHA v3 --}}
+                    <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
+                    @error('g-recaptcha-response')
+                        <div class="form-glass-feedback mb-3 text-center">
+                            <strong>{{ $message }}</strong>
+                        </div>
+                    @enderror
 
                     <button type="submit" class="btn btn-main w-100 justify-content-center py-3 fs-6">
                         <i class="bi bi-box-arrow-in-right me-2"></i> {{ __('Iniciar Sesión') }}
@@ -113,6 +111,46 @@
 </div>
 
 @push('scripts')
-<script src="https://www.google.com/recaptcha/api.js?hl=es" async defer></script>
+@if (config('services.recaptcha.enabled') && config('services.recaptcha.site_key'))
+<script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('login-form');
+        const tokenInput = document.getElementById('g-recaptcha-response');
+        const siteKey = @json(config('services.recaptcha.site_key'));
+
+        if (!form || !tokenInput || !siteKey) {
+            return;
+        }
+
+        let isSubmitting = false;
+
+        form.addEventListener('submit', function (event) {
+            if (isSubmitting) {
+                return;
+            }
+
+            if (typeof grecaptcha === 'undefined') {
+                return;
+            }
+
+            event.preventDefault();
+            isSubmitting = true;
+
+            grecaptcha.ready(function () {
+                grecaptcha.execute(siteKey, { action: 'login' })
+                    .then(function (token) {
+                        tokenInput.value = token;
+                        form.submit();
+                    })
+                    .catch(function () {
+                        isSubmitting = false;
+                        form.submit();
+                    });
+            });
+        });
+    });
+</script>
+@endif
 @endpush
 @endsection

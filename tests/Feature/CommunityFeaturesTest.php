@@ -291,18 +291,20 @@ class CommunityFeaturesTest extends TestCase
 
     public function test_login_renders_google_recaptcha_and_validates_when_enabled(): void
     {
+        Config::set('services.recaptcha.enabled', true);
+        Config::set('services.recaptcha.site_key', 'test-site-key');
+        Config::set('services.recaptcha.secret_key', 'test-secret-key');
+        Config::set('services.recaptcha.score_threshold', 0.5);
+
         $loginPage = $this->get(route('login'));
         $loginPage->assertStatus(200);
-        $loginPage->assertSee('g-recaptcha');
-        $loginPage->assertSee('https://www.google.com/recaptcha/api.js?hl=es', false);
+        $loginPage->assertSee('g-recaptcha-response');
+        $loginPage->assertSee('https://www.google.com/recaptcha/api.js?render=test-site-key', false);
 
         $user = User::factory()->create([
             'password' => bcrypt('secret123'),
             'role' => UserRole::SuperAdmin,
         ]);
-
-        Config::set('services.recaptcha.enabled', true);
-        Config::set('services.recaptcha.secret_key', 'test-secret-key');
 
         // Sin token g-recaptcha-response debe fallar validación
         $this->post('/login', [
@@ -310,9 +312,28 @@ class CommunityFeaturesTest extends TestCase
             'password' => 'secret123',
         ])->assertSessionHasErrors('g-recaptcha-response');
 
-        // Con token válido verificado por Google API debe iniciar sesión
+        // Con puntaje menor al umbral debe fallar validación
         Http::fake([
-            'https://www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true], 200),
+            'https://www.google.com/recaptcha/api/siteverify' => Http::response([
+                'success' => true,
+                'score' => 0.2,
+                'action' => 'login',
+            ], 200),
+        ]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'secret123',
+            'g-recaptcha-response' => 'low-score-token',
+        ])->assertSessionHasErrors('g-recaptcha-response');
+
+        // Con token válido verificado por Google API y puntaje suficiente debe iniciar sesión
+        Http::fake([
+            'https://www.google.com/recaptcha/api/siteverify' => Http::response([
+                'success' => true,
+                'score' => 0.9,
+                'action' => 'login',
+            ], 200),
         ]);
 
         $this->post('/login', [

@@ -72,7 +72,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Validate the user login request including Google reCAPTCHA ("No soy un robot") when enabled.
+     * Validate the user login request including Google reCAPTCHA v3 when enabled.
      *
      * @throws ValidationException
      */
@@ -91,7 +91,7 @@ class LoginController extends Controller
         }
 
         $request->validate($rules, [
-            'g-recaptcha-response.required' => 'Por favor confirma la verificación "No soy un robot" de Google.',
+            'g-recaptcha-response.required' => 'No se pudo completar la verificación de seguridad reCAPTCHA. Inténtalo nuevamente.',
         ]);
 
         if ($recaptchaEnabled && $secretKey !== '') {
@@ -101,9 +101,18 @@ class LoginController extends Controller
                 'remoteip' => $request->ip(),
             ]);
 
-            if (! $verify->successful() || ! ($verify->json('success') === true)) {
+            $scoreThreshold = (float) config('services.recaptcha.score_threshold', 0.5);
+            $score = (float) ($verify->json('score') ?? 0.0);
+            $action = $verify->json('action');
+
+            if (
+                ! $verify->successful()
+                || $verify->json('success') !== true
+                || ($action !== null && $action !== 'login')
+                || $score < $scoreThreshold
+            ) {
                 throw ValidationException::withMessages([
-                    'g-recaptcha-response' => ['La verificación de Google reCAPTCHA falló o expiró. Inténtalo nuevamente.'],
+                    'g-recaptcha-response' => ['La verificación de Google reCAPTCHA v3 falló o tuvo un puntaje insuficiente. Inténtalo nuevamente.'],
                 ]);
             }
         }
