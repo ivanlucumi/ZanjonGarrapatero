@@ -7,7 +7,7 @@
 <div class="page-header">
     <div class="wrap">
         <nav class="breadcrumbs" aria-label="Ruta de navegación">
-            <a href="{{ route('index') }}"><i class="bi bi-house-door me-1"></i>Inicio</a>
+            <a href="{{ route('index') }}"><i class="fa fa-home me-1" aria-hidden="true"></i>Inicio</a>
             <span>/</span>
             <span>Nosotros</span>
         </nav>
@@ -65,7 +65,7 @@
                     </div>
                     <div class="pt-3 border-top" style="border-color: var(--line) !important;">
                         <a href="{{ route('territorio') }}" class="btn btn-main w-100 justify-content-center">
-                            Explorar nuestro territorio <i class="bi bi-arrow-right ms-2"></i>
+                            Explorar nuestro territorio <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -74,6 +74,187 @@
 
         {{-- Separador con Efecto de Relieve y Dota / Gota Central --}}
         <div class="relief-divider" aria-hidden="true"></div>
+
+        {{-- Organigrama de Gobierno Propio (Según estructura oficial) --}}
+        @php
+            $membersCollection = isset($boardMembers) ? $boardMembers : collect();
+            $orgNodes = [
+                'Asamblea General' => $membersCollection->where('committee', 'Asamblea General'),
+                'Representante Legal' => $membersCollection->where('committee', 'Representante Legal'),
+                'Junta Directiva' => $membersCollection->filter(fn ($m) => in_array($m->committee, ['Junta Directiva', 'Junta de Gobierno'], true)),
+                'Palenques' => $membersCollection->where('committee', 'Palenques'),
+                'Organizaciones Gremiales' => $membersCollection->where('committee', 'Organizaciones Gremiales'),
+                'Guardia Cimarrona' => $membersCollection->where('committee', 'Guardia Cimarrona'),
+            ];
+        @endphp
+
+        <div class="section-header">
+            <span class="kicker">Estructura de Gobierno</span>
+            <h2 class="section-title serif">Forma de gobierno del Consejo Comunitario Zanjón de Garrapatero</h2>
+            <p class="section-copy">
+                Representación jerárquica y articulación comunitaria de nuestras autoridades elegidas en Asamblea General.
+            </p>
+        </div>
+
+        <div class="org-chart-wrapper glass-card p-3 p-md-4 p-lg-5 mb-5">
+            {{-- Nivel Superior: ASAMBLEA GENERAL --}}
+            <div class="org-tier org-tier-top">
+                <div class="org-node org-node-root">
+                    <div class="org-node-title">ASAMBLEA GENERAL</div>
+                    <p class="org-node-sub mb-2">Máxima autoridad comunitaria y espacio de decisión colectiva</p>
+                    @if($orgNodes['Asamblea General']->isNotEmpty())
+                        <div class="org-node-members">
+                            @foreach($orgNodes['Asamblea General'] as $person)
+                                <div class="org-member-pill">
+                                    @if($person->photo_url)
+                                        <img src="{{ $person->photo_url }}" alt="{{ $person->name }}" class="org-member-avatar">
+                                    @else
+                                        <span class="org-member-initials">{{ strtoupper(substr($person->name, 0, 2)) }}</span>
+                                    @endif
+                                    <div class="text-start">
+                                        <div class="org-member-name">{{ $person->name }}</div>
+                                        <div class="org-member-role">{{ $person->role_title }}</div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="org-connector-vertical" aria-hidden="true"></div>
+
+            {{-- Nivel Medio y Ramas: REPRESENTANTE LEGAL | JUNTA DIRECTIVA | PALENQUES --}}
+            <div class="org-tier org-tier-grid">
+                {{-- Columna Izquierda: Representante Legal -> Organizaciones Gremiales --}}
+                <div class="org-branch">
+                    <div class="org-node">
+                        <div class="org-node-title">REPRESENTANTE LEGAL</div>
+                        @if($orgNodes['Representante Legal']->isNotEmpty())
+                            <div class="org-node-members">
+                                @foreach($orgNodes['Representante Legal'] as $person)
+                                    <div class="org-member-pill">
+                                        @if($person->photo_url)
+                                            <img src="{{ $person->photo_url }}" alt="{{ $person->name }}" class="org-member-avatar">
+                                        @else
+                                            <span class="org-member-initials">{{ strtoupper(substr($person->name, 0, 2)) }}</span>
+                                        @endif
+                                        <div class="text-start">
+                                            <div class="org-member-name">{{ $person->name }}</div>
+                                            <div class="org-member-role">{{ $person->role_title }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="org-node-empty">Sin integrantes asignados aún</div>
+                        @endif
+                    </div>
+
+                    <div class="org-branch-line" aria-hidden="true"></div>
+
+                    <div class="org-node">
+                        <div class="org-node-title">ORGANIZACIONES GREMIALES</div>
+                        @if($orgNodes['Organizaciones Gremiales']->isNotEmpty())
+                            <div class="org-node-members">
+                                @foreach($orgNodes['Organizaciones Gremiales'] as $person)
+                                    <div class="org-member-pill">
+                                        @if($person->photo_url)
+                                            <img src="{{ $person->photo_url }}" alt="{{ $person->name }}" class="org-member-avatar">
+                                        @else
+                                            <span class="org-member-initials">{{ strtoupper(substr($person->name, 0, 2)) }}</span>
+                                        @endif
+                                        <div class="text-start">
+                                            <div class="org-member-name">{{ $person->name }}</div>
+                                            <div class="org-member-role">{{ $person->role_title }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="org-node-empty">Sin integrantes asignados aún</div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Columna Central: Junta Directiva --}}
+                <div class="org-branch org-branch-center">
+                    <div class="org-node org-node-center">
+                        <div class="org-node-title">JUNTA DIRECTIVA</div>
+                        @if($orgNodes['Junta Directiva']->isNotEmpty())
+                            <div class="org-node-members">
+                                @foreach($orgNodes['Junta Directiva'] as $person)
+                                    <div class="org-member-pill">
+                                        @if($person->photo_url)
+                                            <img src="{{ $person->photo_url }}" alt="{{ $person->name }}" class="org-member-avatar">
+                                        @else
+                                            <span class="org-member-initials">{{ strtoupper(substr($person->name, 0, 2)) }}</span>
+                                        @endif
+                                        <div class="text-start">
+                                            <div class="org-member-name">{{ $person->name }}</div>
+                                            <div class="org-member-role">{{ $person->role_title }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="org-node-empty">Sin integrantes asignados aún</div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Columna Derecha: Palenques -> Guardia Cimarrona --}}
+                <div class="org-branch">
+                    <div class="org-node">
+                        <div class="org-node-title">PALENQUES</div>
+                        @if($orgNodes['Palenques']->isNotEmpty())
+                            <div class="org-node-members">
+                                @foreach($orgNodes['Palenques'] as $person)
+                                    <div class="org-member-pill">
+                                        @if($person->photo_url)
+                                            <img src="{{ $person->photo_url }}" alt="{{ $person->name }}" class="org-member-avatar">
+                                        @else
+                                            <span class="org-member-initials">{{ strtoupper(substr($person->name, 0, 2)) }}</span>
+                                        @endif
+                                        <div class="text-start">
+                                            <div class="org-member-name">{{ $person->name }}</div>
+                                            <div class="org-member-role">{{ $person->role_title }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="org-node-empty">Sin integrantes asignados aún</div>
+                        @endif
+                    </div>
+
+                    <div class="org-branch-line" aria-hidden="true"></div>
+
+                    <div class="org-node">
+                        <div class="org-node-title">GUARDIA CIMARRONA</div>
+                        @if($orgNodes['Guardia Cimarrona']->isNotEmpty())
+                            <div class="org-node-members">
+                                @foreach($orgNodes['Guardia Cimarrona'] as $person)
+                                    <div class="org-member-pill">
+                                        @if($person->photo_url)
+                                            <img src="{{ $person->photo_url }}" alt="{{ $person->name }}" class="org-member-avatar">
+                                        @else
+                                            <span class="org-member-initials">{{ strtoupper(substr($person->name, 0, 2)) }}</span>
+                                        @endif
+                                        <div class="text-start">
+                                            <div class="org-member-name">{{ $person->name }}</div>
+                                            <div class="org-member-role">{{ $person->role_title }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="org-node-empty">Sin integrantes asignados aún</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
 
         {{-- Autoridades Tradicionales y Junta de Gobierno (Dinámico) --}}
         @if(isset($boardMembers) && $boardMembers->isNotEmpty())
@@ -107,10 +288,10 @@
                         @if($member->email || $member->phone)
                             <div class="pt-2 border-top small text-muted d-flex justify-content-center gap-3 mt-auto" style="border-color: var(--line) !important;">
                                 @if($member->email)
-                                    <a href="mailto:{{ $member->email }}" class="text-decoration-none" title="{{ $member->email }}" style="color: var(--brand-primary);"><i class="bi bi-envelope"></i></a>
+                                    <a href="mailto:{{ $member->email }}" class="text-decoration-none" title="{{ $member->email }}" style="color: var(--brand-primary);" aria-label="{{ $member->email }}"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>
                                 @endif
                                 @if($member->phone)
-                                    <a href="tel:{{ $member->phone }}" class="text-decoration-none" title="{{ $member->phone }}" style="color: var(--brand-primary);"><i class="bi bi-telephone"></i></a>
+                                    <a href="tel:{{ $member->phone }}" class="text-decoration-none" title="{{ $member->phone }}" style="color: var(--brand-primary);" aria-label="{{ $member->phone }}"><i class="fa fa-phone" aria-hidden="true"></i></a>
                                 @endif
                             </div>
                         @endif
@@ -122,75 +303,57 @@
         <div class="relief-divider" aria-hidden="true"></div>
         @endif
 
-        {{-- Pilares de Gobierno Propio --}}
+        {{-- Pilares de Gobierno Propio (Dinámico desde CRUD) --}}
+        @php
+            $displayPillars = (isset($pillars) && $pillars->isNotEmpty()) ? $pillars : collect([
+                (object)['title' => 'Junta de gobierno', 'icon' => 'fa-sitemap', 'description' => 'Instancia directiva elegida en asamblea encargada de representar legal y comunitariamente los intereses colectivos del Consejo.'],
+                (object)['title' => 'Guardia Cimarrona', 'icon' => 'fa-shield', 'description' => 'Custodios pacíficos del territorio, garantes de la armonía comunitaria, la convivencia y el cuidado de los linderos ancestrales.'],
+                (object)['title' => 'Comité de mujeres', 'icon' => 'fa-users', 'description' => 'Liderazgo en soberanía alimentaria, saberes de medicina tradicional, cuidado de la infancia y transmisión de la memoria oral.'],
+                (object)['title' => 'Tierras y ambiente', 'icon' => 'fa-tree', 'description' => 'Supervisión ambiental, monitoreo de cuencas, fomento agroecológico y resolución concertada de deslindes familiares.'],
+            ]);
+        @endphp
+
         <div class="section-header">
             <span class="kicker">Pilares fundamentales</span>
             <h2 class="section-title serif">¿Cómo nos organizamos?</h2>
             <p class="section-copy">
-                La gobernanza del Consejo se sostiene en cuatro comités de trabajo coordinados democráticamente en asamblea general.
+                La gobernanza del Consejo se sostiene en comités de trabajo coordinados democráticamente en asamblea general.
             </p>
         </div>
 
         <div class="row g-4">
-            <div class="col-md-6 col-lg-3">
-                <article class="glass-card p-4 h-100">
-                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(181, 138, 69, 0.15); color: var(--brand-accent);">
-                        <i class="bi bi-diagram-3 fs-3"></i>
-                    </div>
-                    <h3 class="h5 mb-2" style="color: var(--brand-primary);">Junta de gobierno</h3>
-                    <p class="small mb-0" style="color: var(--text-muted); line-height: 1.6;">
-                        Instancia directiva elegida en asamblea encargada de representar legal y comunitariamente los intereses colectivos del Consejo.
-                    </p>
-                </article>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <article class="glass-card p-4 h-100">
-                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(23, 45, 77, 0.08); color: var(--brand-primary); border: 1px solid var(--line);">
-                        <i class="bi bi-shield-check fs-3"></i>
-                    </div>
-                    <h3 class="h5 mb-2" style="color: var(--brand-primary);">Guardia Cimarrona</h3>
-                    <p class="small mb-0" style="color: var(--text-muted); line-height: 1.6;">
-                        Custodios pacíficos del territorio, garantes de la armonía comunitaria, la convivencia y el cuidado de los linderos ancestrales.
-                    </p>
-                </article>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <article class="glass-card p-4 h-100">
-                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(181, 138, 69, 0.15); color: var(--brand-accent);">
-                        <i class="bi bi-people fs-3"></i>
-                    </div>
-                    <h3 class="h5 mb-2" style="color: var(--brand-primary);">Comité de mujeres</h3>
-                    <p class="small mb-0" style="color: var(--text-muted); line-height: 1.6;">
-                        Liderazgo en soberanía alimentaria, saberes de medicina tradicional, cuidado de la infancia y transmisión de la memoria oral.
-                    </p>
-                </article>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <article class="glass-card p-4 h-100">
-                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(23, 45, 77, 0.08); color: var(--brand-primary); border: 1px solid var(--line);">
-                        <i class="bi bi-tree fs-3"></i>
-                    </div>
-                    <h3 class="h5 mb-2" style="color: var(--brand-primary);">Tierras y ambiente</h3>
-                    <p class="small mb-0" style="color: var(--text-muted); line-height: 1.6;">
-                        Supervisión ambiental, monitoreo de cuencas, fomento agroecológico y resolución concertada de deslindes familiares.
-                    </p>
-                </article>
-            </div>
-        </div>
-
-        {{-- Separador con Efecto de Relieve y Dota / Gota Central --}}
-        <div class="relief-divider" aria-hidden="true"></div>
-
-        {{-- Banner de Acción --}}
-        <div class="glass-card p-4 p-lg-5 mt-5 text-center" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(181, 138, 69, 0.15)); border: 1px solid rgba(181, 138, 69, 0.35);">
-            <h3 class="serif display-6 mb-3" style="color: var(--brand-primary);">¿Deseas participar en las asambleas o proponer un proyecto?</h3>
-            <p class="mx-auto" style="max-width: 620px; color: var(--text-muted);">
-                El Consejo Comunitario es de puertas abiertas. Escríbenos o consulta el calendario de asambleas para participar en la toma de decisiones.
-            </p>
-            <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
-                <a href="{{ route('actividades') }}" class="btn btn-main">Ver actividades y asambleas <i class="bi bi-calendar-event ms-1"></i></a>
-                <a href="{{ route('contacto') }}" class="btn btn-ghost">Canal de contacto <i class="bi bi-chat-dots ms-1"></i></a>
-            </div>
+            @php
+                $pillarIconMap = [
+                    'diagram-3' => 'fa-sitemap',
+                    'shield-check' => 'fa-shield',
+                    'people' => 'fa-users',
+                    'tree' => 'fa-tree',
+                    'bank' => 'fa-university',
+                    'compass' => 'fa-compass',
+                    'music-note-beamed' => 'fa-music',
+                    'book' => 'fa-book',
+                ];
+            @endphp
+            @foreach($displayPillars as $idx => $pillar)
+                @php
+                    $isGoldAccent = $idx % 2 === 0;
+                    $rawIcon = $pillar->icon ?? '';
+                    $faPillarIcon = str_starts_with($rawIcon, 'fa-')
+                        ? $rawIcon
+                        : ($pillarIconMap[preg_replace('/^bi-/', '', $rawIcon)] ?? 'fa-sitemap');
+                @endphp
+                <div class="col-md-6 col-lg-3">
+                    <article class="glass-card p-4 h-100">
+                        <div class="d-inline-flex p-3 rounded-4 mb-3" style="{{ $isGoldAccent ? 'background: rgba(181, 138, 69, 0.15); color: var(--brand-accent);' : 'background: rgba(23, 45, 77, 0.08); color: var(--brand-primary); border: 1px solid var(--line);' }}">
+                            <i class="fa {{ $faPillarIcon }} fs-3" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="h5 mb-2" style="color: var(--brand-primary);">{{ $pillar->title }}</h3>
+                        <p class="small mb-0" style="color: var(--text-muted); line-height: 1.6;">
+                            {{ $pillar->description }}
+                        </p>
+                    </article>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>

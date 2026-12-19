@@ -7,7 +7,7 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge-role badge-role-superadmin" style="font-size: 0.72rem; padding: 3px 10px;">
-                <i class="bi bi-shield-shaded"></i> Módulo Exclusivo
+                <i class="fa fa-shield" aria-hidden="true"></i> Módulo Exclusivo
             </span>
             <span class="text-muted small">&bull; Super Administrador ("Ve Todo")</span>
         </div>
@@ -18,7 +18,7 @@
     </div>
     <div class="d-flex gap-2">
         <a href="{{ route('admin.audit.index') }}" class="btn btn-admin-outline">
-            <i class="bi bi-clock-history me-1"></i> Ver Trazabilidad de Cambios
+            <i class="fa fa-history me-1" aria-hidden="true"></i> Ver Trazabilidad de Cambios
         </a>
     </div>
 </div>
@@ -29,7 +29,7 @@
         <form method="GET" action="{{ route('admin.audit.logins') }}" class="row g-2 align-items-center">
             <div class="col-12 col-md-6">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Buscar por nombre, correo, IP o navegador..." value="{{ $search }}">
                 </div>
             </div>
@@ -55,11 +55,11 @@
 <div class="admin-card">
     <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h3 class="admin-card-title mb-0">
-            <i class="bi bi-fingerprint text-primary"></i>
+            <i class="fa fa-key text-primary" aria-hidden="true"></i>
             Historial de Inicios de Sesión ({{ $logins->total() }})
         </h3>
         <span class="text-muted small">
-            <i class="bi bi-shield-check text-success me-1"></i>Captura automática de IP y User-Agent
+            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i>Captura automática de IP y User-Agent
         </span>
     </div>
     <div class="admin-card-body p-0">
@@ -80,10 +80,10 @@
                         <tr>
                             <td>
                                 <div class="fw-semibold text-dark small">
-                                    <i class="bi bi-calendar3 me-1 text-muted"></i>{{ $login->login_at->format('d/m/Y') }}
+                                    <i class="fa fa-calendar me-1 text-muted" aria-hidden="true"></i>{{ $login->login_at->format('d/m/Y') }}
                                 </div>
                                 <div class="text-muted" style="font-size: 0.75rem;">
-                                    <i class="bi bi-clock me-1"></i>{{ $login->login_at->format('H:i:s') }} ({{ $login->login_at->diffForHumans() }})
+                                    <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ $login->login_at->format('H:i:s') }} ({{ $login->login_at->diffForHumans() }})
                                 </div>
                             </td>
                             <td>
@@ -97,31 +97,31 @@
                             </td>
                             <td>
                                 <span class="badge bg-light text-dark border font-monospace">
-                                    <i class="bi bi-hdd-network me-1 text-primary"></i>{{ $login->ip_address }}
+                                    <i class="fa fa-server me-1 text-primary" aria-hidden="true"></i>{{ $login->ip_address }}
                                 </span>
                             </td>
                             <td>
                                 <div class="small text-dark text-truncate" style="max-width: 280px;" title="{{ $login->user_agent }}">
                                     @php
                                         $ua = $login->user_agent;
-                                        $icon = 'bi-laptop';
+                                        $icon = 'fa-laptop';
                                         if (str_contains(strtolower($ua), 'mobile') || str_contains(strtolower($ua), 'android') || str_contains(strtolower($ua), 'iphone')) {
-                                            $icon = 'bi-phone';
+                                            $icon = 'fa-mobile';
                                         }
                                     @endphp
-                                    <i class="bi {{ $icon }} me-1 text-muted"></i>{{ Str::limit($login->user_agent, 45) }}
+                                    <i class="fa {{ $icon }} me-1 text-muted" aria-hidden="true"></i>{{ Str::limit($login->user_agent, 45) }}
                                 </div>
                             </td>
                             <td>
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                    <i class="bi bi-check-circle-fill me-1"></i>Autenticado
+                                    <i class="fa fa-check-circle me-1" aria-hidden="true"></i>Autenticado
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-5 text-muted">
-                                <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                                <i class="fa fa-user-times fs-1 d-block mb-2" aria-hidden="true"></i>
                                 No se registran inicios de sesión con los filtros aplicados.
                             </td>
                         </tr>

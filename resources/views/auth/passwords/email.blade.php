@@ -15,7 +15,7 @@
 
                 @if (session('status'))
                     <div class="alert alert-glass-success mb-4 d-flex align-items-center gap-2" role="alert">
-                        <i class="bi bi-check-circle-fill" style="color: var(--brand-accent);"></i>
+                        <i class="fa fa-check-circle" style="color: var(--brand-accent);" aria-hidden="true"></i>
                         <div>{{ session('status') }}</div>
                     </div>
                 @endif
@@ -35,13 +35,13 @@
                     </div>
 
                     <button type="submit" class="btn btn-main w-100 justify-content-center py-3 fs-6">
-                        <i class="bi bi-send-check me-2"></i> {{ __('Enviar Enlace de Recuperación') }}
+                        <i class="fa fa-paper-plane-o me-2" aria-hidden="true"></i> {{ __('Enviar Enlace de Recuperación') }}
                     </button>
                 </form>
 
                 <div class="text-center mt-4 pt-3 border-top small" style="border-color: var(--line) !important; color: var(--text-muted);">
                     <a href="{{ route('login') }}" class="btn-link fw-bold">
-                        <i class="bi bi-arrow-left me-1"></i> Volver al inicio de sesión
+                        <i class="fa fa-arrow-left me-1" aria-hidden="true"></i> Volver al inicio de sesión
                     </a>
                 </div>
             </div>

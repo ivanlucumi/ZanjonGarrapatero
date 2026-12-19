@@ -10,14 +10,14 @@
             <h2 class="h3 fw-bold mb-0" style="color: #3e2723;">Nuevo Envío de Correo</h2>
         </div>
         <a href="{{ route('admin.emails.index') }}" class="btn btn-admin-outline">
-            <i class="bi bi-arrow-left me-1"></i> Volver al historial
+            <i class="fa fa-arrow-left me-1" aria-hidden="true"></i> Volver al historial
         </a>
     </div>
 
     <form action="{{ route('admin.emails.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
-        <x-admin.form-card title="Tipo de Envío y Destinatarios" icon="bi-people-fill" kicker="01 · Segmentación">
+        <x-admin.form-card title="Tipo de Envío y Destinatarios" icon="fa-users" kicker="01 · Segmentación">
             <div class="row g-3">
                 <div class="col-12">
                     <label class="form-label fw-bold small text-dark">Modo de Envío <span class="text-danger">*</span></label>
@@ -26,7 +26,7 @@
                             <label class="d-flex align-items-center gap-2 p-3 rounded-3 border bg-white cursor-pointer h-100">
                                 <input type="radio" name="send_type" value="individual" class="form-check-input mt-0" {{ old('send_type', 'individual') === 'individual' ? 'checked' : '' }}>
                                 <div>
-                                    <strong class="d-block small text-dark"><i class="bi bi-person-check-fill me-1"></i> Selección Manual</strong>
+                                    <strong class="d-block small text-dark"><i class="fa fa-user-circle me-1" aria-hidden="true"></i> Selección Manual</strong>
                                     <span class="text-muted" style="font-size: 0.72rem;">Buscar y elegir 1 o más personas</span>
                                 </div>
                             </label>
@@ -35,7 +35,7 @@
                             <label class="d-flex align-items-center gap-2 p-3 rounded-3 border bg-white cursor-pointer h-100">
                                 <input type="radio" name="send_type" value="role" class="form-check-input mt-0" {{ old('send_type') === 'role' ? 'checked' : '' }}>
                                 <div>
-                                    <strong class="d-block small text-dark"><i class="bi bi-diagram-3-fill me-1"></i> Por Rol</strong>
+                                    <strong class="d-block small text-dark"><i class="fa fa-sitemap me-1" aria-hidden="true"></i> Por Rol</strong>
                                     <span class="text-muted" style="font-size: 0.72rem;">Comuneros, Admins o Super</span>
                                 </div>
                             </label>
@@ -44,7 +44,7 @@
                             <label class="d-flex align-items-center gap-2 p-3 rounded-3 border bg-white cursor-pointer h-100">
                                 <input type="radio" name="send_type" value="massive" class="form-check-input mt-0" {{ old('send_type') === 'massive' ? 'checked' : '' }}>
                                 <div>
-                                    <strong class="d-block small text-dark"><i class="bi bi-broadcast me-1"></i> Masivo</strong>
+                                    <strong class="d-block small text-dark"><i class="fa fa-rss me-1" aria-hidden="true"></i> Masivo</strong>
                                     <span class="text-muted" style="font-size: 0.72rem;">Todos ({{ $totalUsersCount }} inscritos)</span>
                                 </div>
                             </label>
@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="input-group mb-2">
-                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <span class="input-group-text bg-white"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                         <input type="text" id="recipientSearch" class="form-control" placeholder="Buscar por nombre, correo o vereda...">
                     </div>
 
@@ -104,17 +104,17 @@
 
                 <div class="col-12 d-none" id="wrap-massive">
                     <div class="p-3 rounded-3 border" style="background: #faf7f5; border-color: rgba(109, 76, 61, 0.22) !important;">
-                        <strong class="small text-dark d-block"><i class="bi bi-info-circle-fill me-1 text-warning"></i> Envío Masivo Activado</strong>
+                        <strong class="small text-dark d-block"><i class="fa fa-info-circle me-1 text-warning" aria-hidden="true"></i> Envío Masivo Activado</strong>
                         <span class="small text-muted">El comunicado será enviado síncronamente con reintentos automáticos a las <strong>{{ $totalUsersCount }}</strong> personas registradas en el portal.</span>
                     </div>
                 </div>
             </div>
         </x-admin.form-card>
 
-        <x-admin.form-card title="Contenido y Archivos Adjuntos" icon="bi-envelope-fill" kicker="02 · Mensaje & Documentos">
+        <x-admin.form-card title="Contenido y Archivos Adjuntos" icon="fa-envelope" kicker="02 · Mensaje & Documentos">
             <div class="row g-3">
                 <div class="col-12">
-                    <x-admin.input name="subject" label="Asunto del Correo" icon="bi-chat-left-text" placeholder="Ej. Convocatoria Asamblea General Territorial" required="true" />
+                    <x-admin.input name="subject" label="Asunto del Correo" icon="fa-comment-o" placeholder="Ej. Convocatoria Asamblea General Territorial" required="true" />
                 </div>
                 <div class="col-12">
                     <label for="body" class="form-label fw-bold small text-dark">Mensaje <span class="text-danger">*</span></label>
@@ -126,14 +126,14 @@
                     </label>
                     <input type="file" name="attachments[]" id="attachments" class="form-control rounded-3" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.jpg,.jpeg,.png,.webp,.mp4">
                     <div class="form-text small text-muted">
-                        <i class="bi bi-paperclip me-1"></i>
+                        <i class="fa fa-paperclip me-1" aria-hidden="true"></i>
                         Si el peso total es hasta <strong>10 MB</strong> se adjuntan directamente al correo; si supera <strong>10 MB</strong> se generan automáticamente <strong>enlaces de descarga directa</strong> dentro del correo.
                     </div>
                 </div>
             </div>
         </x-admin.form-card>
 
-        <x-admin.actions cancelUrl="{{ route('admin.emails.index') }}" submitText="Enviar Correo Ahora" icon="bi-send-fill" />
+        <x-admin.actions cancelUrl="{{ route('admin.emails.index') }}" submitText="Enviar Correo Ahora" icon="fa-paper-plane" />
     </form>
 </div>
 @endsection

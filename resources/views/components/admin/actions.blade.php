@@ -2,7 +2,7 @@
     'cancelUrl',
     'submitText' => 'Guardar Cambios',
     'cancelText' => 'Cancelar',
-    'icon' => 'bi-check-circle',
+    'icon' => 'fa-check-circle-o',
 ])
 
 <div class="admin-form-actions">
@@ -10,6 +10,6 @@
         {{ $cancelText }}
     </a>
     <button type="submit" class="admin-btn-save">
-        <i class="bi {{ $icon }} me-1"></i> {{ $submitText }}
+        <i class="fa {{ $icon }} me-1" aria-hidden="true"></i> {{ $submitText }}
     </button>
 </div>

@@ -45,14 +45,14 @@ enum UserRole: string
     }
 
     /**
-     * Icon representation (Bootstrap Icons).
+     * Icon representation (Font Awesome 4.7.0).
      */
     public function icon(): string
     {
         return match ($this) {
-            self::SuperAdmin => 'bi-shield-shaded',
-            self::Admin => 'bi-clipboard2-data',
-            self::Usuario => 'bi-person-check',
+            self::SuperAdmin => 'fa-shield',
+            self::Admin => 'fa-line-chart',
+            self::Usuario => 'fa-user',
         };
     }
 

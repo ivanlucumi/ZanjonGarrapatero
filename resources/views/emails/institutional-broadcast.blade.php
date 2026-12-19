@@ -39,7 +39,7 @@
                                     </p>
                                     @foreach($downloadLinks as $link)
                                         <div style="margin-bottom: 6px;">
-                                            <a href="{{ $link['url'] }}" target="_blank" style="display: inline-block; padding: 7px 12px; background-color: #2d51ad; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                                            <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 7px 12px; background-color: #2d51ad; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 600;">
                                                 ⬇ {{ $link['name'] }} ({{ $link['size_label'] }})
                                             </a>
                                         </div>

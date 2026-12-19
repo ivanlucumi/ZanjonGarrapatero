@@ -6,7 +6,7 @@
         border-radius: 20px !important;
         border: 1px solid rgba(181, 138, 69, 0.35) !important;
         box-shadow: 0 20px 60px rgba(23, 45, 77, 0.22) !important;
-        font-family: 'Outfit', 'Inter', system-ui, sans-serif !important;
+        font-family: var(--font-sans, 'Manrope', 'Inter', sans-serif) !important;
         background: #ffffff !important;
         color: #172d4d !important;
     }
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             `,
             confirmButtonColor: '#172D4D',
-            confirmButtonText: '<i class="bi bi-pencil-square me-1"></i> Corregir campos'
+            confirmButtonText: '<i class="fa fa-pencil-square-o me-1" aria-hidden="true"></i> Corregir campos'
         });
     @endif
 
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const title = form.dataset.confirmTitle || '¿Inactivar este registro?';
             const text = form.dataset.confirmText || 'Esta acción resguarda el elemento en el histórico mediante SoftDelete. Podrás restaurarlo en cualquier momento.';
-            const confirmBtn = form.dataset.confirmBtn || '<i class="bi bi-archive-fill me-1"></i> Sí, inactivar';
+            const confirmBtn = form.dataset.confirmBtn || '<i class="fa fa-archive me-1" aria-hidden="true"></i> Sí, inactivar';
 
             Swal.fire({
                 title: title,

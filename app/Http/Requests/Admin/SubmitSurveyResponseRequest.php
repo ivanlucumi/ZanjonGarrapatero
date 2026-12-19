@@ -12,7 +12,7 @@ class SubmitSurveyResponseRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
@@ -24,7 +24,9 @@ class SubmitSurveyResponseRequest extends FormRequest
     {
         return [
             'survey_id' => ['required', 'integer', 'exists:surveys,id'],
-            'answers' => ['required', 'array', 'min:1'],
+            'respondent_name' => ['nullable', 'string', 'max:120'],
+            'respondent_email' => ['nullable', 'email', 'max:150'],
+            'answers' => ['nullable', 'array'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }

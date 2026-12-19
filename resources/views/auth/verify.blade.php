@@ -13,23 +13,25 @@
 
                 @if (session('resent'))
                     <div class="alert alert-glass-success mb-4 d-flex align-items-center justify-content-center gap-2" role="alert">
-                        <i class="bi bi-check-circle-fill" style="color: var(--brand-accent);"></i>
+                        <i class="fa fa-check-circle" style="color: var(--brand-accent);" aria-hidden="true"></i>
                         <div>{{ __('Se ha enviado un nuevo enlace de verificación a tu correo.') }}</div>
                     </div>
                 @endif
 
-                <div class="p-4 rounded-4 mb-4" style="background: rgba(23, 45, 77, 0.05); border: 1px solid var(--line);">
-                    <p class="small mb-2" style="color: var(--text-muted);">{{ __('¿No recibiste el correo de confirmación?') }}</p>
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-main">
-                            <i class="bi bi-arrow-repeat me-1"></i> {{ __('Solicitar otro enlace') }}
-                        </button>
-                    </form>
-                </div>
+                @if (Route::has('verification.resend'))
+                    <div class="p-4 rounded-4 mb-4" style="background: rgba(23, 45, 77, 0.05); border: 1px solid var(--line);">
+                        <p class="small mb-2" style="color: var(--text-muted);">{{ __('¿No recibiste el correo de confirmación?') }}</p>
+                        <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-main">
+                                <i class="fa fa-refresh me-1" aria-hidden="true"></i> {{ __('Solicitar otro enlace') }}
+                            </button>
+                        </form>
+                    </div>
+                @endif
 
                 <a href="{{ route('index') }}" class="btn-link small">
-                    <i class="bi bi-house-door me-1"></i> Volver a la portada
+                    <i class="fa fa-home me-1" aria-hidden="true"></i> Volver a la portada
                 </a>
             </div>
         </div>

@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\LoginLockoutService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
@@ -16,8 +20,9 @@ class LoginController extends Controller
     | Login Controller
     |--------------------------------------------------------------------------
     |
-    | Maneja la autenticación y control de acceso con límite estricto de intentos,
-    | bloqueo temporal de 1 minuto y redirección según rol de usuario.
+    | Maneja la autenticación y control de acceso con bloqueo persistente en
+    | base de datos (5 intentos / 5 minutos), límite complementario por IP
+    | para redes NAT compartidas y redirección según rol de usuario.
     |
     */
 
@@ -38,18 +43,16 @@ class LoginController extends Controller
     protected $maxAttempts = 5;
 
     /**
-     * Duración en minutos del bloqueo temporal tras exceder los intentos (1 minuto).
+     * Duración en minutos del bloqueo temporal tras exceder los intentos (5 minutos).
      *
      * @var int
      */
-    protected $decayMinutes = 1;
+    protected $decayMinutes = 5;
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
-    public function __construct()
+    public function __construct(protected LoginLockoutService $lockoutService)
     {
         $this->middleware('guest')->except('logout');
         $this->middleware('auth')->only('logout');
@@ -60,15 +63,77 @@ class LoginController extends Controller
      */
     public function maxAttempts(): int
     {
-        return (int) config('auth.login_max_attempts', $this->maxAttempts);
+        return $this->lockoutService->maxAttempts();
     }
 
     /**
-     * Obtener la duración en minutos del bloqueo por exceso de intentos (1 minuto).
+     * Obtener la duración en minutos del bloqueo por exceso de intentos.
      */
     public function decayMinutes(): int
     {
-        return (int) config('auth.login_decay_minutes', $this->decayMinutes);
+        return $this->lockoutService->lockoutMinutes();
+    }
+
+    /**
+     * Handle a login request with persistent account lockout and complementary IP throttling.
+     *
+     * @return RedirectResponse|Response|JsonResponse
+     *
+     * @throws ValidationException
+     */
+    public function login(Request $request)
+    {
+        $this->validateLogin($request);
+
+        $email = (string) $request->input($this->username(), '');
+        $ip = $request->ip() ?? '127.0.0.1';
+
+        if ($this->lockoutService->isIpRateLimited($ip)) {
+            $this->fireLockoutEvent($request);
+
+            return $this->sendAccountLockoutResponse(
+                $request,
+                $this->lockoutService->ipAvailableIn($ip)
+            );
+        }
+
+        $lockoutState = $this->lockoutService->evaluateLockoutBeforeAttempt($email);
+
+        if ($lockoutState['locked']) {
+            $this->fireLockoutEvent($request);
+
+            return $this->sendAccountLockoutResponse(
+                $request,
+                $lockoutState['remaining_seconds']
+            );
+        }
+
+        if ($this->attemptLogin($request)) {
+            if ($request->hasSession()) {
+                $request->session()->put('auth.password_confirmed_at', time());
+            }
+
+            /** @var User|null $authenticatedUser */
+            $authenticatedUser = $this->guard()->user();
+            if ($authenticatedUser instanceof User) {
+                $this->lockoutService->recordSuccessfulLogin($authenticatedUser);
+            }
+
+            return $this->sendLoginResponse($request);
+        }
+
+        $failureState = $this->lockoutService->recordFailedAttempt($email, $ip);
+
+        if ($failureState['locked']) {
+            $this->fireLockoutEvent($request);
+
+            return $this->sendAccountLockoutResponse(
+                $request,
+                $failureState['remaining_seconds']
+            );
+        }
+
+        return $this->sendFailedLoginResponse($request);
     }
 
     /**
@@ -147,7 +212,17 @@ class LoginController extends Controller
             $this->throttleKey($request)
         );
 
-        $message = "Has superado el límite de {$this->maxAttempts()} intentos fallidos de inicio de sesión. Por motivos de seguridad territorial, tu acceso ha sido bloqueado durante 1 minuto. Intenta de nuevo en {$seconds} segundos.";
+        return $this->sendAccountLockoutResponse($request, $seconds);
+    }
+
+    /**
+     * Throw a 429 lockout validation response with standardized Spanish security message.
+     *
+     * @throws ValidationException
+     */
+    protected function sendAccountLockoutResponse(Request $request, int $remainingSeconds): never
+    {
+        $message = $this->lockoutService->formatLockoutMessage($remainingSeconds);
 
         // Flash adicional para que SweetAlert2 lo capture inmediatamente
         session()->flash('error', $message);

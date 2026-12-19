@@ -7,7 +7,7 @@
 <div class="page-header">
     <div class="wrap">
         <nav class="breadcrumbs" aria-label="Ruta de navegación">
-            <a href="{{ route('index') }}"><i class="bi bi-house-door me-1"></i>Inicio</a>
+            <a href="{{ route('index') }}"><i class="fa fa-home me-1" aria-hidden="true"></i>Inicio</a>
             <span>/</span>
             <span>Contacto</span>
         </nav>
@@ -26,7 +26,7 @@
     <div class="wrap">
         @if (session('status_success'))
             <div class="alert alert-glass-success mb-4 d-flex align-items-center gap-3" role="alert">
-                <i class="bi bi-check-circle-fill fs-3" style="color: var(--brand-accent);"></i>
+                <i class="fa fa-check-circle fs-3" style="color: var(--brand-accent);" aria-hidden="true"></i>
                 <div>
                     <strong class="d-block" style="color: var(--brand-primary);">Mensaje enviado correctamente.</strong>
                     <span style="color: var(--text-muted);">{{ session('status_success') }}</span>
@@ -37,7 +37,7 @@
         @if ($errors->any())
             <div class="alert alert-danger rounded-4 p-4 mb-4" role="alert" style="background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3); color: #991b1b;">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <i class="fa fa-exclamation-triangle fs-5" aria-hidden="true"></i>
                     <strong>Por favor corrige los siguientes errores:</strong>
                 </div>
                 <ul class="mb-0 ps-3">
@@ -57,28 +57,28 @@
 
                     <div class="contact-list">
                         <a href="mailto:comunicaciones@consejozanjondegarrapatero.org">
-                            <i class="bi bi-megaphone"></i>
+                            <i class="fa fa-bullhorn" aria-hidden="true"></i>
                             <div>
                                 <span class="d-block small" style="color: var(--text-muted);">Comunicaciones</span>
                                 <strong style="color: var(--brand-primary);">comunicaciones@consejozanjondegarrapatero.org</strong>
                             </div>
                         </a>
                         <a href="mailto:guardiacimarrona@consejozanjondegarrapatero.org">
-                            <i class="bi bi-shield-check"></i>
+                            <i class="fa fa-shield" aria-hidden="true"></i>
                             <div>
                                 <span class="d-block small" style="color: var(--text-muted);">Guardia Cimarrona</span>
                                 <strong style="color: var(--brand-primary);">guardiacimarrona@consejozanjondegarrapatero.org</strong>
                             </div>
                         </a>
                         <a href="mailto:autoridadzanjon@consejozanjondegarrapatero.org">
-                            <i class="bi bi-envelope"></i>
+                            <i class="fa fa-envelope-o" aria-hidden="true"></i>
                             <div>
                                 <span class="d-block small" style="color: var(--text-muted);">Autoridad Propia</span>
                                 <strong style="color: var(--brand-primary);">autoridadzanjon@consejozanjondegarrapatero.org</strong>
                             </div>
                         </a>
                         <a href="mailto:cczg@consejozanjondegarrapatero.org">
-                            <i class="bi bi-chat-square-heart"></i>
+                            <i class="fa fa-heart-o" aria-hidden="true"></i>
                             <div>
                                 <span class="d-block small" style="color: var(--text-muted);">Coordinación General</span>
                                 <strong style="color: var(--brand-primary);">cczg@consejozanjondegarrapatero.org</strong>
@@ -96,7 +96,7 @@
                 {{-- Horarios y Lugar de Asambleas --}}
                 <div class="glass-card p-4">
                     <div class="d-flex align-items-center gap-3">
-                        <i class="bi bi-geo-alt fs-2" style="color: var(--brand-accent);"></i>
+                        <i class="fa fa-map-marker fs-2" style="color: var(--brand-accent);" aria-hidden="true"></i>
                         <div>
                             <strong class="d-block" style="color: var(--brand-primary);">Sede y Salón Comunitario</strong>
                             <small style="color: var(--text-muted);">Vereda El Palmar · Encuentros según asamblea convocada</small>
@@ -171,12 +171,12 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-2 mb-4 small" style="color: var(--text-muted);">
-                            <i class="bi bi-shield-lock-fill" style="color: var(--brand-accent);"></i>
+                            <i class="fa fa-lock" style="color: var(--brand-accent);" aria-hidden="true"></i>
                             <span>Tus datos se manejan de conformidad con la Ley de Tratamiento de Datos Personales (Habeas Data) y para fines exclusivamente comunitarios.</span>
                         </div>
 
                         <button type="submit" class="btn btn-main py-3 px-4 w-100 justify-content-center fs-6">
-                            Enviar Solicitud al Consejo <i class="bi bi-send-fill ms-2"></i>
+                            Enviar Solicitud al Consejo <i class="fa fa-paper-plane ms-2" aria-hidden="true"></i>
                         </button>
                     </form>
                 </div>

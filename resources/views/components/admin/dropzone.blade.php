@@ -18,7 +18,7 @@
         </span>
         @if($current)
             <span class="admin-label-hint text-success">
-                <i class="bi bi-check2-circle me-1"></i>Archivo actual cargado
+                <i class="fa fa-check-circle-o me-1" aria-hidden="true"></i>Archivo actual cargado
             </span>
         @endif
     </label>
@@ -34,7 +34,7 @@
             {{ $attributes->except(['class']) }}
         >
         <div class="dz-icon">
-            <i class="bi bi-cloud-arrow-up"></i>
+            <i class="fa fa-cloud-upload" aria-hidden="true"></i>
         </div>
         <div class="dz-title">
             <span>Haz clic para explorar</span> o arrastra el archivo aquí
@@ -43,19 +43,19 @@
 
         @if($currentUrl)
             <div class="mt-2 small text-muted">
-                Archivo actual: <a href="{{ $currentUrl }}" target="_blank" class="fw-semibold text-primary text-decoration-underline" style="pointer-events: auto; position: relative; z-index: 20;">Ver recurso</a>
+                Archivo actual: <a href="{{ $currentUrl }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-primary text-decoration-underline" style="pointer-events: auto; position: relative; z-index: 20;">Ver recurso</a>
             </div>
         @endif
 
         <div class="admin-dropzone-preview">
-            <i class="bi bi-check-circle-fill text-success"></i>
+            <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
             <span class="dz-filename">Archivo seleccionado</span>
         </div>
     </div>
 
     @error($name)
         <div class="text-danger small mt-1 fw-semibold">
-            <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
+            <i class="fa fa-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}
         </div>
     @enderror
 </div>

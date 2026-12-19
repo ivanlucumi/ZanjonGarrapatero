@@ -33,7 +33,12 @@ class StoreAdminEmailRequest extends FormRequest
             'subject' => ['required', 'string', 'max:200'],
             'body' => ['required', 'string', 'min:5'],
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'max:51200'],
+            'attachments.*' => [
+                'file',
+                'max:51200',
+                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp,mp4,webm',
+                'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,webp,mp4,webm',
+            ],
         ];
     }
 }

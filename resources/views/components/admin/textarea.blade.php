@@ -33,7 +33,7 @@
 
     @error($name)
         <div class="text-danger small mt-1 fw-semibold">
-            <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
+            <i class="fa fa-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}
         </div>
     @enderror
 </div>

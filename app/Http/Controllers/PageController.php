@@ -9,7 +9,9 @@ use App\Models\CarouselSlide;
 use App\Models\ContactMessage;
 use App\Models\Document;
 use App\Models\MediaItem;
+use App\Models\OrganizationPillar;
 use App\Models\Publication;
+use App\Models\PublicationCategory;
 use App\Models\Territory;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
@@ -30,13 +32,15 @@ class PageController extends Controller
     {
         try {
             $carouselSlides = CarouselSlide::query()->visible()->ordered()->get();
-            $publications = Publication::query()->visible()->latest('published_at')->take(3)->get();
+            $publications = Publication::query()->visible()->latest('published_at')->take(12)->get();
+            $publicationCategories = PublicationCategory::query()->visible()->ordered()->get();
             $activities = Activity::query()->visible()->orderBy('event_date')->take(3)->get();
             $featuredMedia = MediaItem::query()->visible()->where('is_featured', true)->take(6)->get();
             $territories = Territory::query()->visible()->ordered()->take(4)->get();
         } catch (Throwable) {
             $carouselSlides = new Collection;
             $publications = new Collection;
+            $publicationCategories = new Collection;
             $activities = new Collection;
             $featuredMedia = new Collection;
             $territories = new Collection;
@@ -45,6 +49,7 @@ class PageController extends Controller
         return view('layouts.index.index', [
             'carouselSlides' => $carouselSlides,
             'publications' => $publications,
+            'publicationCategories' => $publicationCategories,
             'activities' => $activities,
             'featuredMedia' => $featuredMedia,
             'territories' => $territories,
@@ -58,13 +63,15 @@ class PageController extends Controller
     {
         try {
             $carouselSlides = CarouselSlide::query()->visible()->ordered()->get();
-            $publications = Publication::query()->visible()->latest('published_at')->take(3)->get();
+            $publications = Publication::query()->visible()->latest('published_at')->take(12)->get();
+            $publicationCategories = PublicationCategory::query()->visible()->ordered()->get();
             $activities = Activity::query()->visible()->orderBy('event_date')->take(3)->get();
             $featuredMedia = MediaItem::query()->visible()->where('is_featured', true)->take(6)->get();
             $territories = Territory::query()->visible()->ordered()->take(4)->get();
         } catch (Throwable) {
             $carouselSlides = new Collection;
             $publications = new Collection;
+            $publicationCategories = new Collection;
             $activities = new Collection;
             $featuredMedia = new Collection;
             $territories = new Collection;
@@ -73,6 +80,7 @@ class PageController extends Controller
         return view('layouts.index.index2', [
             'carouselSlides' => $carouselSlides,
             'publications' => $publications,
+            'publicationCategories' => $publicationCategories,
             'activities' => $activities,
             'featuredMedia' => $featuredMedia,
             'territories' => $territories,
@@ -90,8 +98,15 @@ class PageController extends Controller
             $boardMembers = new Collection;
         }
 
+        try {
+            $pillars = OrganizationPillar::query()->visible()->ordered()->get();
+        } catch (Throwable) {
+            $pillars = new Collection;
+        }
+
         return view('pages.nosotros', [
             'boardMembers' => $boardMembers,
+            'pillars' => $pillars,
         ]);
     }
 
@@ -149,13 +164,40 @@ class PageController extends Controller
     public function actualidad(): View
     {
         try {
-            $publications = Publication::query()->visible()->latest('published_at')->paginate(9);
+            $publications = Publication::query()->visible()->latest('published_at')->paginate(12);
+            $publicationCategories = PublicationCategory::query()->visible()->ordered()->get();
         } catch (Throwable) {
-            $publications = Publication::query()->paginate(9);
+            $publications = Publication::query()->paginate(12);
+            $publicationCategories = new Collection;
         }
 
         return view('pages.actualidad', [
             'publications' => $publications,
+            'publicationCategories' => $publicationCategories,
+        ]);
+    }
+
+    /**
+     * Display the expanded detail view of a single publication.
+     */
+    public function showPublication(string $slug): View
+    {
+        $publication = Publication::query()
+            ->visible()
+            ->with('author')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $relatedPublications = Publication::query()
+            ->visible()
+            ->where('id', '!=', $publication->id)
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        return view('pages.actualidad-show', [
+            'publication' => $publication,
+            'relatedPublications' => $relatedPublications,
         ]);
     }
 

@@ -9,21 +9,21 @@
                     <span class="dot-gold"></span> RAÍCES, TERRITORIO Y COMUNIDAD
                 </div>
                 <h1 class="hero-diffusion-title">
-                    Nuestra historia nos une, <span class="hero-highlight">nuestro futuro</span> lo construimos juntos.
+                    Nuestra historia nos une, nuestro futuro lo construimos juntos.
                 </h1>
                 <p class="hero-diffusion-lead">
                     Un espacio para compartir nuestra identidad, dar visibilidad al territorio y acercar la información comunitaria a todas las personas.
                 </p>
                 <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
                     <a class="btn btn-main btn-water" href="{{ route('nosotros') }}">
-                        Conoce el Consejo <i class="bi bi-arrow-up-right ms-2"></i>
+                        Conoce el Consejo <i class="fa fa-external-link ms-2" aria-hidden="true"></i>
                     </a>
                     <a class="btn btn-glass-light btn-water" href="{{ route('contacto') }}">
-                        Solicitud de censo <i class="bi bi-arrow-right ms-2"></i>
+                        Solicitud de censo <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                     </a>
                 </div>
                 <div class="hero-diffusion-tags mt-4">
-                    <i class="bi bi-stars me-2" style="color: var(--brand-accent);"></i>
+                    <i class="fa fa-star me-2" style="color: var(--brand-accent);" aria-hidden="true"></i>
                     Identidad cultural &middot; Participación &middot; Información
                 </div>
             </div>
@@ -90,7 +90,7 @@
                                         <div class="d-flex gap-3 flex-wrap align-items-center">
                                             @if($slide->primary_button_text)
                                                 <a class="btn btn-main btn-water" href="{{ $slide->primary_button_url ?: route('nosotros') }}">
-                                                    {{ $slide->primary_button_text }} <i class="bi bi-arrow-right ms-2"></i>
+                                                    {{ $slide->primary_button_text }} <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                                                 </a>
                                             @endif
                                             @if($slide->secondary_button_text)
@@ -105,14 +105,25 @@
                         @else
                             <div class="carousel-item {{ $loop->first ? 'active' : '' }} has-media">
                                 <div class="carousel-media-container">
-                                    @if($slide->isVideo())
-                                        <video class="carousel-media" autoplay muted loop playsinline poster="{{ $slide->poster_url }}">
+                                    @php
+                                        $isExternalEmbedVideo = $slide->isVideo() && preg_match('/(youtube\.com|youtu\.be|vimeo\.com)/i', (string) $slide->media_url);
+                                    @endphp
+                                    @if($slide->isVideo() && !$isExternalEmbedVideo)
+                                        <video class="carousel-media js-autoplay-video" autoplay muted loop playsinline preload="auto">
                                             <source src="{{ $slide->media_url }}" type="video/mp4">
                                         </video>
-                                    @else
+                                    @elseif($slide->isVideo() && $slide->poster_url)
+                                        <img src="{{ $slide->poster_url }}" alt="{{ $slide->title }}" class="carousel-media" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                                    @elseif(!$slide->isVideo())
                                         <img src="{{ $slide->media_url }}" alt="{{ $slide->title }}" class="carousel-media" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
                                     @endif
                                     <div class="carousel-overlay"></div>
+                                    @if($slide->isVideo() && !$isExternalEmbedVideo)
+                                        <button type="button" class="video-audio-toggle" aria-pressed="false" aria-label="Activar audio del video">
+                                            <i class="fa fa-volume-off" aria-hidden="true"></i>
+                                            <span>Silenciado · Clic para audio</span>
+                                        </button>
+                                    @endif
                                 </div>
                                 <div class="wrap w-100 position-relative">
                                     <div class="carousel-glass-panel">
@@ -124,12 +135,12 @@
                                         <div class="d-flex gap-3 flex-wrap align-items-center">
                                             @if($slide->primary_button_text)
                                                 <a class="btn btn-main btn-water" href="{{ $slide->primary_button_url ?: route('nosotros') }}">
-                                                    {{ $slide->primary_button_text }} <i class="bi bi-arrow-right ms-2"></i>
+                                                    {{ $slide->primary_button_text }} <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                                                 </a>
                                             @endif
                                             @if($slide->media_url)
                                                 <button type="button" class="btn btn-projection btn-water" data-media-type="{{ $slide->isVideo() ? 'video' : 'image' }}" data-media-src="{{ $slide->media_url }}" data-media-title="{{ $slide->projection_title ?: $slide->title }}">
-                                                    <i class="bi {{ $slide->isVideo() ? 'bi-play-circle-fill' : 'bi-fullscreen' }}" @if($slide->isVideo()) style="color: var(--brand-accent);" @endif></i> {{ $slide->isVideo() ? 'Proyectar Video' : 'Proyectar Imagen' }}
+                                                    <i class="fa {{ $slide->isVideo() ? 'fa-play-circle' : 'fa-expand' }}" @if($slide->isVideo()) style="color: var(--brand-accent);" @endif aria-hidden="true"></i> {{ $slide->isVideo() ? 'Proyectar Video' : 'Proyectar Imagen' }}
                                                 </button>
                                             @endif
                                             @if($slide->secondary_button_text)
@@ -168,10 +179,10 @@
                                 <p>Una presencia digital soberana para conectar memoria, organización, cultura y participación comunitaria afrocolombiana.</p>
                                 <div class="d-flex gap-3 flex-wrap align-items-center">
                                     <a class="btn btn-main btn-water" href="{{ route('nosotros') }}">
-                                        Conocer el Consejo <i class="bi bi-arrow-right ms-2"></i>
+                                        Conocer el Consejo <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                                     </a>
                                     <button type="button" class="btn btn-projection btn-water" data-media-type="image" data-media-src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1920&q=85" data-media-title="Paisaje y Cuencas Ancestrales — Zanjón de Garrapatero">
-                                        <i class="bi bi-fullscreen"></i> Proyectar Imagen
+                                        <i class="fa fa-expand" aria-hidden="true"></i> Proyectar Imagen
                                     </button>
                                 </div>
                             </div>
@@ -181,10 +192,14 @@
                     {{-- Slide 2: Proyección de Video --}}
                     <div class="carousel-item has-media">
                         <div class="carousel-media-container">
-                            <video class="carousel-media" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1920&q=85">
+                            <video class="carousel-media js-autoplay-video" autoplay muted loop playsinline preload="auto">
                                 <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
                             </video>
                             <div class="carousel-overlay"></div>
+                            <button type="button" class="video-audio-toggle" aria-pressed="false" aria-label="Activar audio del video">
+                                <i class="fa fa-volume-off" aria-hidden="true"></i>
+                                <span>Silenciado · Clic para audio</span>
+                            </button>
                         </div>
                         <div class="wrap w-100 position-relative">
                             <div class="carousel-glass-panel">
@@ -195,10 +210,10 @@
                                 <p>Noticias, asambleas veredales, proyectos productivos y canales para participar activamente en la vida del territorio.</p>
                                 <div class="d-flex gap-3 flex-wrap align-items-center">
                                     <a class="btn btn-main btn-water" href="{{ route('actividades') }}">
-                                        Ver Actividades <i class="bi bi-arrow-right ms-2"></i>
+                                        Ver Actividades <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                                     </a>
                                     <button type="button" class="btn btn-projection btn-water" data-media-type="video" data-media-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" data-media-title="Relatos y Saberes Comunitarios en Movimiento">
-                                        <i class="bi bi-play-circle-fill" style="color: var(--brand-accent);"></i> Proyectar Video
+                                        <i class="fa fa-play-circle" style="color: var(--brand-accent);" aria-hidden="true"></i> Proyectar Video
                                     </button>
                                 </div>
                             </div>
@@ -216,10 +231,10 @@
                                 <p>Una presencia institucional transparente para coordinar proyectos productivos, censo étnico y el cuidado colectivo de nuestra gente.</p>
                                 <div class="d-flex gap-3 flex-wrap align-items-center">
                                     <a class="btn btn-main btn-water" href="{{ route('nosotros') }}">
-                                        Conocer el Consejo <i class="bi bi-arrow-right ms-2"></i>
+                                        Conocer el Consejo <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
                                     </a>
                                     <a class="btn btn-ghost btn-water" href="{{ route('actualidad') }}">
-                                        Ver Comunicados <i class="bi bi-newspaper ms-2"></i>
+                                        Ver Comunicados <i class="fa fa-newspaper-o ms-2" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </div>
@@ -229,10 +244,14 @@
                     {{-- Slide 4: Proyección de Video --}}
                     <div class="carousel-item has-media">
                         <div class="carousel-media-container">
-                            <video class="carousel-media" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1920&q=85">
+                            <video class="carousel-media js-autoplay-video" autoplay muted loop playsinline preload="auto">
                                 <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
                             </video>
                             <div class="carousel-overlay"></div>
+                            <button type="button" class="video-audio-toggle" aria-pressed="false" aria-label="Activar audio del video">
+                                <i class="fa fa-volume-off" aria-hidden="true"></i>
+                                <span>Silenciado · Clic para audio</span>
+                            </button>
                         </div>
                         <div class="wrap w-100 position-relative">
                             <div class="carousel-glass-panel">
@@ -243,10 +262,10 @@
                                 <p>Recorridos de prevención pacífica, cuidado ambiental y autonomía colectiva en las 8 veredas articuladas.</p>
                                 <div class="d-flex gap-3 flex-wrap align-items-center">
                                     <a class="btn btn-main btn-water" href="{{ route('territorio') }}">
-                                        Explorar Veredas <i class="bi bi-compass ms-2"></i>
+                                        Explorar Veredas <i class="fa fa-compass ms-2" aria-hidden="true"></i>
                                     </a>
                                     <button type="button" class="btn btn-projection btn-water" data-media-type="video" data-media-src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" data-media-title="Custodia del Territorio y Fuentes Hídricas">
-                                        <i class="bi bi-play-circle-fill" style="color: var(--brand-accent);"></i> Proyectar Video
+                                        <i class="fa fa-play-circle" style="color: var(--brand-accent);" aria-hidden="true"></i> Proyectar Video
                                     </button>
                                 </div>
                             </div>
@@ -257,10 +276,10 @@
 
             {{-- Controles Glassmorphic Circulares Flotantes --}}
             <button class="carousel-control-glass prev" type="button" data-bs-target="#inicioCarousel" data-bs-slide="prev" aria-label="Diapositiva anterior">
-                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
             </button>
             <button class="carousel-control-glass next" type="button" data-bs-target="#inicioCarousel" data-bs-slide="next" aria-label="Diapositiva siguiente">
-                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
             </button>
         </div>
     </div>
@@ -275,20 +294,20 @@
         <div class="row align-items-end g-4 mb-5">
             <div class="col-lg-6">
                 <div class="kicker">01 · Nuestra esencia</div>
-                <h2 class="section-title mb-0">Un consejo, una historia<br><span class="text-brown">que sigue creciendo.</span></h2>
+                <h2 class="section-title mb-0">Un consejo, una historia<br>que sigue creciendo.</h2>
             </div>
             <div class="col-lg-6">
                 <p class="section-copy mb-3">
                     El Consejo Comunitario Zanjón de Garrapatero es una organización territorial afrocolombiana que articula comunidad, cultura, participación y cuidado integral del territorio.
                 </p>
-                <a href="{{ route('nosotros') }}" class="read-more">Conocer historia, autoridades y gobernanza <i class="bi bi-arrow-up-right"></i></a>
+                <a href="{{ route('nosotros') }}" class="read-more">Conocer historia, autoridades y gobernanza <i class="fa fa-external-link" aria-hidden="true"></i></a>
             </div>
         </div>
 
         <div class="row g-4">
             <div class="col-md-4">
                 <article class="vista2-feature-card">
-                    <div class="vista2-feature-icon"><i class="bi bi-stars"></i></div>
+                    <div class="vista2-feature-icon"><i class="fa fa-star" aria-hidden="true"></i></div>
                     <span class="vista2-feature-number">01 / Institucional</span>
                     <h3 class="fw-bold mb-2">Quiénes somos</h3>
                     <p class="text-muted small mb-4" style="line-height: 1.7;">
@@ -299,7 +318,7 @@
             </div>
             <div class="col-md-4">
                 <article class="vista2-feature-card vista2-feature-card--brown">
-                    <div class="vista2-feature-icon"><i class="bi bi-bullseye"></i></div>
+                    <div class="vista2-feature-icon"><i class="fa fa-bullseye" aria-hidden="true"></i></div>
                     <span class="vista2-feature-number">02 / Propósito</span>
                     <h3 class="fw-bold mb-2">Misión</h3>
                     <p class="text-muted small mb-4" style="line-height: 1.7;">
@@ -310,7 +329,7 @@
             </div>
             <div class="col-md-4">
                 <article class="vista2-feature-card vista2-feature-card--gold">
-                    <div class="vista2-feature-icon"><i class="bi bi-arrow-up-right-circle"></i></div>
+                    <div class="vista2-feature-icon"><i class="fa fa-arrow-circle-o-right" aria-hidden="true"></i></div>
                     <span class="vista2-feature-number">03 / Proyección</span>
                     <h3 class="fw-bold mb-2">Visión</h3>
                     <p class="text-muted small mb-4" style="line-height: 1.7;">
@@ -332,12 +351,12 @@
         <div class="row g-5 align-items-center">
             <div class="col-lg-5">
                 <div class="kicker" style="color: #6d4c3d;">02 · Estructura comunitaria</div>
-                <h2 class="section-title mb-3">Organizados para <span class="text-brown">avanzar juntos.</span></h2>
+                <h2 class="section-title mb-3">Organizados para avanzar juntos.</h2>
                 <p class="section-copy mb-4">
                     La gobernanza del Consejo Comunitario se articula mediante instancias elegidas democráticamente en asamblea general para representar y cuidar el territorio.
                 </p>
                 <a href="{{ route('nosotros') }}" class="btn btn-main btn-water">
-                    Ver Junta y Autoridades <i class="bi bi-arrow-up-right ms-2"></i>
+                    Ver Junta y Autoridades <i class="fa fa-external-link ms-2" aria-hidden="true"></i>
                 </a>
             </div>
             <div class="col-lg-7">
@@ -347,7 +366,7 @@
                         <h3 class="h6 fw-bold mb-0">Junta de Gobierno</h3>
                         <p class="small text-muted mb-0">Gobierno propio y representación comunitaria</p>
                     </div>
-                    <i class="bi bi-arrow-up-right text-muted"></i>
+                    <i class="fa fa-external-link text-muted" aria-hidden="true"></i>
                 </div>
                 <div class="vista2-org-item">
                     <span class="vista2-org-index">02</span>
@@ -355,7 +374,7 @@
                         <h3 class="h6 fw-bold mb-0">Representación Legal</h3>
                         <p class="small text-muted mb-0">Gestión jurídica y representación institucional</p>
                     </div>
-                    <i class="bi bi-arrow-up-right text-muted"></i>
+                    <i class="fa fa-external-link text-muted" aria-hidden="true"></i>
                 </div>
                 <div class="vista2-org-item">
                     <span class="vista2-org-index">03</span>
@@ -363,7 +382,7 @@
                         <h3 class="h6 fw-bold mb-0">Presidentes de JAC</h3>
                         <p class="small text-muted mb-0">Articulación y participación directa en cada vereda</p>
                     </div>
-                    <i class="bi bi-arrow-up-right text-muted"></i>
+                    <i class="fa fa-external-link text-muted" aria-hidden="true"></i>
                 </div>
                 <div class="vista2-org-item">
                     <span class="vista2-org-index">04</span>
@@ -371,7 +390,7 @@
                         <h3 class="h6 fw-bold mb-0">Guardia Cimarrona</h3>
                         <p class="small text-muted mb-0">Custodia pacífica, prevención y cuidado de linderos</p>
                     </div>
-                    <i class="bi bi-arrow-up-right text-muted"></i>
+                    <i class="fa fa-external-link text-muted" aria-hidden="true"></i>
                 </div>
                 <div class="vista2-org-item mb-0">
                     <span class="vista2-org-index">05</span>
@@ -379,7 +398,7 @@
                         <h3 class="h6 fw-bold mb-0">Equipo Administrativo y de Campo</h3>
                         <p class="small text-muted mb-0">Apoyo técnico al censo étnico y proyectos comunitarios</p>
                     </div>
-                    <i class="bi bi-arrow-up-right text-muted"></i>
+                    <i class="fa fa-external-link text-muted" aria-hidden="true"></i>
                 </div>
             </div>
         </div>
@@ -395,7 +414,7 @@
         <div class="row g-5 align-items-center mb-5">
             <div class="col-lg-5">
                 <div class="kicker">03 · Nuestro territorio</div>
-                <h2 class="section-title mb-3">Un mapa para<br><span class="text-brown">reconocer lo nuestro.</span></h2>
+                <h2 class="section-title mb-3">Un mapa para<br>reconocer lo nuestro.</h2>
                 <p class="section-copy mb-4">
                     Veredas, fincas, reservas hídricas y espacios comunitarios que tejen la vida, la memoria y la soberanía del Zanjón de Garrapatero.
                 </p>
@@ -406,7 +425,7 @@
                     <span class="vista2-chip">Espacios comunitarios</span>
                 </div>
                 <a href="{{ route('territorio') }}" class="btn btn-ghost btn-water">
-                    Explorar todas las veredas <i class="bi bi-compass ms-1"></i>
+                    Explorar todas las veredas <i class="fa fa-compass ms-1" aria-hidden="true"></i>
                 </a>
             </div>
             <div class="col-lg-7">
@@ -439,8 +458,8 @@
                         </g>
                     </svg>
                     <div class="vista2-map-demo__footer">
-                        <span><i class="bi bi-circle-fill text-primary me-1" style="font-size: 0.6rem;"></i> Veredas y sectores</span>
-                        <span><i class="bi bi-circle-fill text-warning me-1" style="font-size: 0.6rem;"></i> Espacios comunitarios</span>
+                        <span><i class="fa fa-circle text-primary me-1" style="font-size: 0.6rem;" aria-hidden="true"></i> Veredas y sectores</span>
+                        <span><i class="fa fa-circle text-warning me-1" style="font-size: 0.6rem;" aria-hidden="true"></i> Espacios comunitarios</span>
                     </div>
                 </div>
             </div>
@@ -452,12 +471,12 @@
                     <article class="territory">
                         @if($t->sector_badge)
                             <span class="badge rounded-pill mb-2 px-2 py-1" style="background: rgba(245, 205, 109, 0.25); color: #ffffff; border: 1px solid rgba(245, 205, 109, 0.5); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;">
-                                <i class="bi bi-geo-alt-fill me-1"></i> {{ $t->sector_badge }}
+                                <i class="fa fa-map-marker me-1" aria-hidden="true"></i> {{ $t->sector_badge }}
                             </span>
                         @endif
                         <h3>{{ $t->name }}</h3>
                         <p>{{ Str::limit($t->description, 85) }}</p>
-                        <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="bi bi-arrow-right"></i></a>
+                        <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                     </article>
                 @endforeach
             @else
@@ -465,25 +484,25 @@
                     <span class="badge rounded-pill mb-2 px-2 py-1" style="background: rgba(245, 205, 109, 0.25); color: #ffffff; border: 1px solid rgba(245, 205, 109, 0.5); font-size: 0.68rem;">SECTOR CENTRAL</span>
                     <h3>El Palmar</h3>
                     <p>La mayor concentración de registros en la base de referencia comunitaria.</p>
-                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
                 <article class="territory">
                     <span class="badge rounded-pill mb-2 px-2 py-1" style="background: rgba(245, 205, 109, 0.25); color: #ffffff; border: 1px solid rgba(245, 205, 109, 0.5); font-size: 0.68rem;">CUENCA ALTA</span>
                     <h3>Santa Lucía</h3>
                     <p>Comunidad, recorridos y memoria que conectan el paisaje ancestral.</p>
-                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
                 <article class="territory">
                     <span class="badge rounded-pill mb-2 px-2 py-1" style="background: rgba(245, 205, 109, 0.25); color: #ffffff; border: 1px solid rgba(245, 205, 109, 0.5); font-size: 0.68rem;">RESERVA HÍDRICA</span>
                     <h3>La Toma</h3>
                     <p>Territorio y organización como ejercicio permanente de autonomía.</p>
-                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
                 <article class="territory">
                     <span class="badge rounded-pill mb-2 px-2 py-1" style="background: rgba(245, 205, 109, 0.25); color: #ffffff; border: 1px solid rgba(245, 205, 109, 0.5); font-size: 0.68rem;">FAMILIAS</span>
                     <h3>Mazamorrero</h3>
                     <p>Una entrada para reconocer a las familias campesinas y sus historias.</p>
-                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('territorio') }}" class="read-more text-white">Conocer más <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
             @endif
         </div>
@@ -499,39 +518,39 @@
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
             <div class="section-header mb-0">
                 <div class="kicker">04 · Proyectos e iniciativas</div>
-                <h2 class="section-title">Ideas que fortalecen <span class="text-brown">el territorio.</span></h2>
+                <h2 class="section-title">Ideas que fortalecen el territorio.</h2>
                 <p class="section-copy">Asambleas, mingas ambientales, memoria cultural y gestión comunitaria en calendario.</p>
             </div>
             <a href="{{ route('actividades') }}" class="btn btn-main btn-water">
-                Ver Calendario de Eventos <i class="bi bi-calendar-event ms-1"></i>
+                Ver Calendario de Eventos <i class="fa fa-calendar-o ms-1" aria-hidden="true"></i>
             </a>
         </div>
         <div class="row g-4">
             <div class="col-md-4">
                 <article class="vista2-feature-card">
-                    <div class="vista2-feature-icon"><i class="bi bi-tree-fill"></i></div>
+                    <div class="vista2-feature-icon"><i class="fa fa-tree" aria-hidden="true"></i></div>
                     <span class="vista2-feature-number">Línea Estratégica</span>
                     <h3 class="fw-bold mb-2">Territorio y desarrollo</h3>
                     <p class="text-muted small mb-3">Iniciativas productivas, cuidado de cuencas y protección ambiental en nuestras veredas.</p>
-                    <a href="{{ route('actividades') }}" class="read-more mt-auto">Ver agenda <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('actividades') }}" class="read-more mt-auto">Ver agenda <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
             </div>
             <div class="col-md-4">
                 <article class="vista2-feature-card vista2-feature-card--brown">
-                    <div class="vista2-feature-icon"><i class="bi bi-music-note-beamed"></i></div>
+                    <div class="vista2-feature-icon"><i class="fa fa-music" aria-hidden="true"></i></div>
                     <span class="vista2-feature-number">Línea Cultural</span>
                     <h3 class="fw-bold mb-2">Cultura e identidad</h3>
                     <p class="text-muted small mb-3">Divulgación de saberes ancestrales, cantos tradicionales, cimarrona y memoria viva afro.</p>
-                    <a href="{{ route('galeria') }}" class="read-more mt-auto">Explorar galería <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('galeria') }}" class="read-more mt-auto">Explorar galería <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
             </div>
             <div class="col-md-4">
                 <article class="vista2-feature-card vista2-feature-card--gold">
-                    <div class="vista2-feature-icon"><i class="bi bi-people-fill"></i></div>
+                    <div class="vista2-feature-icon"><i class="fa fa-users" aria-hidden="true"></i></div>
                     <span class="vista2-feature-number">Línea Organizativa</span>
                     <h3 class="fw-bold mb-2">Participación comunitaria</h3>
                     <p class="text-muted small mb-3">Asambleas generales, censo territorial digital, avales y atención directa a las familias.</p>
-                    <a href="{{ route('contacto') }}" class="read-more mt-auto">Solicitar censo <i class="bi bi-arrow-right"></i></a>
+                    <a href="{{ route('contacto') }}" class="read-more mt-auto">Solicitar censo <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
                 </article>
             </div>
         </div>
@@ -547,29 +566,34 @@
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
             <div class="section-header mb-0">
                 <div class="kicker">05 · Actualidad del Consejo</div>
-                <h2 class="section-title">La comunidad <span class="text-brown">está informada.</span></h2>
+                <h2 class="section-title">La comunidad está informada.</h2>
             </div>
             <a href="{{ route('actualidad') }}" class="btn btn-main btn-water">
-                Ver todas las noticias <i class="bi bi-arrow-right ms-1"></i>
+                Ver todas las noticias <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
             </a>
         </div>
 
+        @php
+            $homeCategories = (isset($publicationCategories) && $publicationCategories->isNotEmpty())
+                ? $publicationCategories
+                : collect([(object)['name' => 'Noticias'], (object)['name' => 'Eventos'], (object)['name' => 'Comunicados']]);
+        @endphp
         <div class="d-flex flex-wrap gap-2 mb-4" id="homePubTabs" role="tablist">
             <button type="button" class="vista2-tab-btn is-active" data-pub-filter="all">Todas</button>
-            <button type="button" class="vista2-tab-btn" data-pub-filter="noticia">Noticias</button>
-            <button type="button" class="vista2-tab-btn" data-pub-filter="evento">Eventos</button>
-            <button type="button" class="vista2-tab-btn" data-pub-filter="comunicado">Comunicados</button>
+            @foreach($homeCategories as $pubCat)
+                <button type="button" class="vista2-tab-btn" data-pub-filter="{{ strtolower($pubCat->name) }}">{{ $pubCat->name }}</button>
+            @endforeach
         </div>
 
         <div class="row g-4" id="homePubGrid">
             @if(isset($publications) && $publications->isNotEmpty())
-                @foreach($publications->take(3) as $pub)
+                @foreach($publications->take(12) as $pub)
                     <div class="col-md-4 home-pub-card" data-pub-type="{{ strtolower($pub->category) }}">
                         <article class="news-card">
                             <span class="news-date">{{ $pub->category }} · {{ $pub->published_at ? $pub->published_at->format('d/m/Y') : date('Y') }}</span>
                             <h3>{{ $pub->title }}</h3>
                             <p>{{ $pub->summary ?: Str::limit($pub->content, 110) }}</p>
-                            <a class="read-more" href="{{ route('actualidad') }}">Leer más <i class="bi bi-arrow-up-right"></i></a>
+                            <a class="read-more" href="{{ route('actualidad.show', $pub->slug) }}">Más información <i class="fa fa-external-link" aria-hidden="true"></i></a>
                         </article>
                     </div>
                 @endforeach
@@ -579,7 +603,7 @@
                         <span class="news-date">Evento · {{ date('F Y') }}</span>
                         <h3>Presentación formal ante la asamblea</h3>
                         <p>Un encuentro para presentar la aplicación, sus objetivos y el camino de apropiación comunitaria.</p>
-                        <a class="read-more" href="{{ route('actualidad') }}">Leer más <i class="bi bi-arrow-up-right"></i></a>
+                        <a class="read-more" href="{{ route('actualidad') }}">Leer más <i class="fa fa-external-link" aria-hidden="true"></i></a>
                     </article>
                 </div>
                 <div class="col-md-4 home-pub-card" data-pub-type="noticia">
@@ -587,7 +611,7 @@
                         <span class="news-date">Noticia · Censo</span>
                         <h3>Hacia un registro comunitario ampliado</h3>
                         <p>La plataforma permite solicitar registro, adjuntar documentos y validar pertenencia territorial.</p>
-                        <a class="read-more" href="{{ route('actualidad') }}">Conocer proceso <i class="bi bi-arrow-up-right"></i></a>
+                        <a class="read-more" href="{{ route('actualidad') }}">Conocer proceso <i class="fa fa-external-link" aria-hidden="true"></i></a>
                     </article>
                 </div>
                 <div class="col-md-4 home-pub-card" data-pub-type="comunicado">
@@ -595,7 +619,7 @@
                         <span class="news-date">Comunicado · Memoria</span>
                         <h3>Noticias, eventos y comunicados</h3>
                         <p>Un archivo público y vivo para que la comunidad encuentre información verificada en un solo lugar.</p>
-                        <a class="read-more" href="{{ route('actualidad') }}">Ver comunicados <i class="bi bi-arrow-up-right"></i></a>
+                        <a class="read-more" href="{{ route('actualidad') }}">Ver comunicados <i class="fa fa-external-link" aria-hidden="true"></i></a>
                     </article>
                 </div>
             @endif
@@ -616,7 +640,7 @@
                 <p class="section-copy">Registro visual del territorio con fotografías reales de nuestra gente y sus paisajes.</p>
             </div>
             <a href="{{ route('galeria') }}" class="btn btn-main btn-water">
-                Ver galería completa <i class="bi bi-images ms-1"></i>
+                Ver galería completa <i class="fa fa-picture-o ms-1" aria-hidden="true"></i>
             </a>
         </div>
         <div class="gallery-grid">
@@ -669,24 +693,24 @@
                     </p>
                     <div class="d-flex flex-wrap gap-3">
                         <a class="btn btn-main btn-water" href="{{ route('contacto') }}">
-                            Ir a Contacto y Censo <i class="bi bi-arrow-up-right ms-1"></i>
+                            Ir a Contacto y Censo <i class="fa fa-external-link ms-1" aria-hidden="true"></i>
                         </a>
                         <a class="btn btn-glass-light btn-water" href="#mainContent">
-                            Volver al inicio <i class="bi bi-arrow-up ms-1"></i>
+                            Volver al inicio <i class="fa fa-arrow-up ms-1" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
                 <div class="col-lg-6">
                     <div class="d-flex flex-column gap-3">
                         <div class="vista2-contact-card">
-                            <span class="fs-4 text-warning"><i class="bi bi-envelope-fill"></i></span>
+                            <span class="fs-4 text-warning"><i class="fa fa-envelope" aria-hidden="true"></i></span>
                             <div>
                                 <strong class="d-block text-white">Contacto institucional</strong>
                                 <span class="small text-white-50">comunicaciones@consejozanjondegarrapatero.org</span>
                             </div>
                         </div>
                         <div class="vista2-contact-card">
-                            <span class="fs-4 text-warning"><i class="bi bi-geo-alt-fill"></i></span>
+                            <span class="fs-4 text-warning"><i class="fa fa-map-marker" aria-hidden="true"></i></span>
                             <div>
                                 <strong class="d-block text-white">Sede Territorial</strong>
                                 <span class="small text-white-50">Zanjón de Garrapatero · Departamento del Cauca, Colombia</span>
@@ -711,7 +735,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const filter = btn.dataset.pubFilter;
             cards.forEach(card => {
                 const type = card.dataset.pubType || '';
-                const show = filter === 'all' || type.includes(filter);
+                const show = filter === 'all' || type === filter || type.includes(filter) || filter.includes(type);
                 card.classList.toggle('d-none', !show);
             });
         });

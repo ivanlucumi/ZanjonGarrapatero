@@ -7,7 +7,7 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.72rem; padding: 3px 10px;">
-                <i class="bi bi-people-fill"></i> Estructura Organizativa
+                <i class="fa fa-users" aria-hidden="true"></i> Estructura Organizativa
             </span>
             <span class="text-muted small">&bull; Página Nosotros y Gobierno Propio</span>
         </div>
@@ -18,7 +18,7 @@
     </div>
     <div>
         <a href="{{ route('admin.board.create') }}" class="btn btn-admin-primary">
-            <i class="bi bi-person-plus-fill me-1"></i> Registrar Autoridad / Directivo
+            <i class="fa fa-user-plus me-1" aria-hidden="true"></i> Registrar Autoridad / Directivo
         </a>
     </div>
 </div>
@@ -29,7 +29,7 @@
         <form method="GET" action="{{ route('admin.board.index') }}" class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Buscar por nombre, cargo, comité o vereda..." value="{{ $search }}">
                 </div>
             </div>
@@ -65,11 +65,11 @@
 <div class="admin-card">
     <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h3 class="admin-card-title mb-0">
-            <i class="bi bi-person-badge text-primary"></i>
+            <i class="fa fa-id-badge text-primary" aria-hidden="true"></i>
             Autoridades y Líderes Registrados ({{ $members->total() }})
         </h3>
         <span class="text-muted small">
-            <i class="bi bi-shield-check text-success me-1"></i>Conservación histórica activa (SoftDelete)
+            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i>Conservación histórica activa (SoftDelete)
         </span>
     </div>
     <div class="admin-card-body p-0">
@@ -98,7 +98,7 @@
                                         @if($m->photo_url)
                                             <img src="{{ $m->photo_url }}" alt="{{ $m->name }}" class="w-100 h-100 object-fit-cover">
                                         @else
-                                            <i class="bi bi-person-fill fs-4"></i>
+                                            <i class="fa fa-user fs-4" aria-hidden="true"></i>
                                         @endif
                                     </div>
                                     <div>
@@ -114,31 +114,31 @@
                             </td>
                             <td>
                                 <span class="small text-dark">
-                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ $m->vereda ?? 'Zanjón de Garrapatero' }}
+                                    <i class="fa fa-map-marker text-danger me-1" aria-hidden="true"></i>{{ $m->vereda ?? 'Zanjón de Garrapatero' }}
                                 </span>
                             </td>
                             <td>
                                 <div class="small">
                                     @if($m->email)
-                                        <div class="text-muted"><i class="bi bi-envelope me-1"></i>{{ $m->email }}</div>
+                                        <div class="text-muted"><i class="fa fa-envelope-o me-1" aria-hidden="true"></i>{{ $m->email }}</div>
                                     @endif
                                     @if($m->phone)
-                                        <div class="text-secondary"><i class="bi bi-telephone me-1"></i>{{ $m->phone }}</div>
+                                        <div class="text-secondary"><i class="fa fa-phone me-1" aria-hidden="true"></i>{{ $m->phone }}</div>
                                     @endif
                                 </div>
                             </td>
                             <td>
                                 @if($m->trashed())
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-archive-fill me-1"></i>Inactivo (Papelera)
+                                        <i class="fa fa-archive me-1" aria-hidden="true"></i>Inactivo (Papelera)
                                     </span>
                                 @elseif($m->is_visible)
                                     <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-fill me-1"></i>Visible
+                                        <i class="fa fa-eye me-1" aria-hidden="true"></i>Visible
                                     </span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-slash-fill me-1"></i>Oculto
+                                        <i class="fa fa-eye-slash me-1" aria-hidden="true"></i>Oculto
                                     </span>
                                 @endif
                             </td>
@@ -149,22 +149,22 @@
                                         <form action="{{ route('admin.board.toggle-visibility', $m->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-sm {{ $m->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $m->is_visible ? 'Ocultar del organigrama' : 'Hacer visible' }}">
-                                                <i class="bi {{ $m->is_visible ? 'bi-eye-slash' : 'bi-eye' }}"></i>
+                                            <button type="submit" class="btn btn-sm {{ $m->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $m->is_visible ? 'Ocultar del organigrama' : 'Hacer visible' }}" aria-label="{{ $m->is_visible ? 'Ocultar del organigrama' : 'Hacer visible' }}">
+                                                <i class="fa {{ $m->is_visible ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
                                             </button>
                                         </form>
 
                                         <!-- Botón Editar -->
-                                        <a href="{{ route('admin.board.edit', $m->id) }}" class="btn btn-sm btn-outline-primary" title="Editar autoridad">
-                                            <i class="bi bi-pencil-square"></i>
+                                        <a href="{{ route('admin.board.edit', $m->id) }}" class="btn btn-sm btn-outline-primary" title="Editar autoridad" aria-label="Editar autoridad">
+                                            <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
                                         </a>
 
                                         <!-- Botón Inactivar (Soft Delete) -->
                                         <form action="{{ route('admin.board.destroy', $m) }}" method="POST" class="d-inline js-confirm-delete" data-confirm-title="¿Inactivar directivo?" data-confirm-text="La autoridad '{{ $m->name }}' pasará al archivo histórico mediante SoftDelete. Podrás restaurarla en cualquier momento.">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar directivo">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar directivo" aria-label="Inactivar directivo">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     @else
@@ -173,7 +173,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn btn-sm btn-success" title="Restaurar directivo">
-                                                <i class="bi bi-arrow-counterclockwise"></i> Restaurar
+                                                <i class="fa fa-undo" aria-hidden="true"></i> Restaurar
                                             </button>
                                         </form>
                                     @endif
@@ -183,7 +183,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                <i class="fa fa-users fs-1 d-block mb-2" aria-hidden="true"></i>
                                 No se encontraron autoridades registradas con los criterios seleccionados.
                             </td>
                         </tr>

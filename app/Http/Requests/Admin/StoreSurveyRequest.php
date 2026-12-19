@@ -25,14 +25,19 @@ class StoreSurveyRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
+            'survey_code' => ['nullable', 'string', 'max:32', 'unique:surveys,survey_code'],
             'category' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:2000'],
             'target_vereda' => ['nullable', 'string', 'max:100'],
             'status' => ['required', 'string', 'in:active,draft,closed'],
+            'is_unlimited' => ['nullable', 'boolean'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'questions' => ['required', 'array', 'min:1'],
             'questions.*.id' => ['required', 'string', 'max:50'],
             'questions.*.label' => ['required', 'string', 'max:255'],
-            'questions.*.type' => ['required', 'string', 'in:text,textarea,number,select,radio'],
+            'questions.*.type' => ['required', 'string', 'in:text,textarea,number,email,tel,date,url,select,radio,checkbox'],
+            'questions.*.options_text' => ['nullable', 'string', 'max:2000'],
             'questions.*.options' => ['nullable', 'array'],
             'questions.*.required' => ['nullable', 'boolean'],
         ];

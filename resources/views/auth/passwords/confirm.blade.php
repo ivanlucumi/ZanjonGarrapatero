@@ -36,7 +36,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-main w-100 justify-content-center py-3 fs-6">
-                        <i class="bi bi-shield-lock me-2"></i> {{ __('Confirmar Contraseña') }}
+                        <i class="fa fa-lock me-2" aria-hidden="true"></i> {{ __('Confirmar Contraseña') }}
                     </button>
                 </form>
             </div>

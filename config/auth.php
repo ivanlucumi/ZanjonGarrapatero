@@ -116,15 +116,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Parámetros de Bloqueo de Inicio de Sesión (Rate Limiting)
+    | Parámetros de Bloqueo de Inicio de Sesión (Lockout Persistente + NAT IP)
     |--------------------------------------------------------------------------
     |
-    | Define la cantidad máxima de intentos fallidos antes del bloqueo y la
-    | duración del bloqueo en minutos (1 minuto de penalización por defecto).
+    | Define el umbral único de intentos fallidos por cuenta, la duración del
+    | bloqueo temporal en minutos y el umbral complementario por IP (NAT).
     |
     */
 
-    'login_max_attempts' => (int) env('AUTH_LOGIN_MAX_ATTEMPTS', 5),
-    'login_decay_minutes' => (int) env('AUTH_LOGIN_DECAY_MINUTES', 1),
+    'login_max_attempts' => (int) env('LOGIN_MAX_ATTEMPTS', 5),
+    'login_lockout_minutes' => (int) env('LOGIN_LOCKOUT_MINUTES', 5),
+    'login_ip_max_attempts' => (int) env('LOGIN_IP_MAX_ATTEMPTS', 25),
+    'login_ip_decay_minutes' => (int) env('LOGIN_IP_DECAY_MINUTES', 5),
 
 ];

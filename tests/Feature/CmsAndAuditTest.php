@@ -200,7 +200,7 @@ class CmsAndAuditTest extends TestCase
             'is_featured' => '1',
         ]);
 
-        $storeResponse->assertRedirect('/admin/media');
+        $storeResponse->assertRedirect('/admin/media?type=image');
         $this->assertDatabaseHas('media_items', [
             'title' => 'Río Zanjón y Paisaje',
             'type' => 'image',
@@ -849,5 +849,36 @@ class CmsAndAuditTest extends TestCase
 
         $response->assertSessionHasErrors('media_file');
         $this->assertDatabaseMissing('carousel_slides', ['title' => 'Video Muy Pesado']);
+    }
+
+    public function test_super_admin_can_update_institutional_document(): void
+    {
+        $superAdmin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+
+        $document = Document::create([
+            'title' => 'Acta Inicial',
+            'category' => 'Actas de Asamblea',
+            'description' => 'Versión inicial.',
+            'file_path' => 'uploads/documents/acta-inicial.pdf',
+            'file_name' => 'acta-inicial.pdf',
+            'file_size' => 1024,
+            'mime_type' => 'application/pdf',
+            'is_visible' => true,
+            'created_by' => $superAdmin->id,
+        ]);
+
+        $response = $this->actingAs($superAdmin)->put("/admin/documents/{$document->id}", [
+            'title' => 'Acta Actualizada por SuperAdmin',
+            'category' => 'Normatividad y Ley 70',
+            'description' => 'Versión revisada.',
+            'is_visible' => '1',
+        ]);
+
+        $response->assertRedirect('/admin/documents');
+        $this->assertDatabaseHas('documents', [
+            'id' => $document->id,
+            'title' => 'Acta Actualizada por SuperAdmin',
+            'category' => 'Normatividad y Ley 70',
+        ]);
     }
 }

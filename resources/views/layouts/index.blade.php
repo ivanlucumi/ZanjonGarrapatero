@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#2D51AD">
+    <meta name="theme-color" content="#1F3453">
     <meta name="description" content="@yield('meta_description', 'Consejo Comunitario Zanjón de Garrapatero. Identidad, territorio, cultura y autonomía comunitaria afro.')">
 
     <title>@yield('title', config('app.name', 'Consejo Comunitario Zanjón de Garrapatero'))</title>
@@ -18,9 +18,9 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-    <!-- Bootstrap 5.3 & Icons CDN -->
+    <!-- Bootstrap 5.3 & Font Awesome 4.7.0 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 
     <!-- Configuración Central de los 3 Colores Principales -->
     <link href="{{ asset('css/theme-colors.css') }}" rel="stylesheet">
@@ -34,7 +34,7 @@
     <!-- Ambient Background Lighting -->
     <div class="ambient" aria-hidden="true"></div>
 
-    <!-- Main Navigation Header (Fondo Blanco Institucional con Hover Efecto Agua) -->
+    <!-- Main Navigation Header (Azul Institucional rgb(31, 52, 83) con efecto flotante al scroll) -->
     <nav class="navbar navbar-expand-lg navbar-white-glass" aria-label="Navegación principal">
         <div class="wrap w-100">
             <div class="d-flex align-items-center justify-content-between">
@@ -45,8 +45,8 @@
                         <small>Consejo comunitario</small>
                     </span>
                 </a>
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú de navegación" style="color: var(--brand-primary);">
-                    <i class="bi bi-list fs-2"></i>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú de navegación">
+                    <i class="fa fa-bars fs-2" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -95,14 +95,14 @@
 
                     <li class="nav-item ms-lg-2">
                         <a class="nav-link nav-cta {{ request()->routeIs('contacto') ? 'active' : '' }}" href="{{ route('contacto') }}">
-                            Contáctanos <i class="bi bi-arrow-up-right ms-1"></i>
+                            Contáctanos <i class="fa fa-external-link ms-1" aria-hidden="true"></i>
                         </a>
                     </li>
 
                     @if (Route::has('login'))
                         <li class="nav-item ms-lg-2">
                             <a class="nav-link" href="{{ Auth::check() ? route(Auth::user()->role->dashboardRoute()) : route('login') }}" title="Ingresar al sistema">
-                                <i class="bi bi-box-arrow-in-right me-1"></i>Ingresar
+                                <i class="fa fa-sign-in me-1" aria-hidden="true"></i>Ingresar
                             </a>
                         </li>
                     @endif
@@ -125,8 +125,17 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body text-center">
-                    <img id="mediaImage" alt="" class="img-fluid mx-auto" hidden>
-                    <video id="mediaVideo" controls playsinline class="w-100" hidden></video>
+                    <img id="mediaImage" alt="" class="img-fluid mx-auto rounded-3" hidden>
+                    <video id="mediaVideo" controls playsinline class="w-100 rounded-3" hidden></video>
+                    <div id="mediaEmbedWrap" class="ratio ratio-16x9 rounded-3 overflow-hidden" hidden>
+                        <iframe id="mediaIframe" src="" title="Reproductor multimedia" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="border-0"></iframe>
+                    </div>
+                    <div id="mediaFallback" class="p-4 text-center text-white" hidden>
+                        <p class="mb-3 small text-white-50">No se pudo previsualizar directamente este enlace en el visor.</p>
+                        <a id="mediaExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-main">
+                            Abrir enlace multimedia <i class="fa fa-external-link ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -171,22 +180,22 @@
     <!-- Floating Social Media Bar (Centro-Derecha de la Pantalla con Colores Idénticos) -->
     <aside class="floating-social-dock" aria-label="Redes sociales comunitarias flotantes">
         <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-fb" title="Facebook Oficial" aria-label="Facebook">
-            <i class="bi bi-facebook"></i>
+            <i class="fa fa-facebook" aria-hidden="true"></i>
         </a>
         <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-ig" title="Instagram Oficial" aria-label="Instagram">
-            <i class="bi bi-instagram"></i>
+            <i class="fa fa-instagram" aria-hidden="true"></i>
         </a>
         <a href="https://wa.me/573150000000" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-wa" title="WhatsApp Comunitario" aria-label="WhatsApp">
-            <i class="bi bi-whatsapp"></i>
+            <i class="fa fa-whatsapp" aria-hidden="true"></i>
         </a>
         <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-yt" title="YouTube Oficial" aria-label="YouTube">
-            <i class="bi bi-youtube"></i>
+            <i class="fa fa-youtube-play" aria-hidden="true"></i>
         </a>
         <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-x" title="X (Twitter) Oficial" aria-label="X (Twitter)">
-            <i class="bi bi-twitter-x"></i>
+            <i class="fa fa-twitter" aria-hidden="true"></i>
         </a>
         <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-tt" title="TikTok Oficial" aria-label="TikTok">
-            <i class="bi bi-tiktok"></i>
+            <i class="fa fa-music" aria-hidden="true"></i>
         </a>
     </aside>
 

@@ -7,7 +7,7 @@
 <div class="page-header">
     <div class="wrap">
         <nav class="breadcrumbs" aria-label="Ruta de navegación">
-            <a href="{{ route('index') }}"><i class="bi bi-house-door me-1"></i>Inicio</a>
+            <a href="{{ route('index') }}"><i class="fa fa-home me-1" aria-hidden="true"></i>Inicio</a>
             <span>/</span>
             <span>Actividades</span>
         </nav>
@@ -24,11 +24,12 @@
 
 <section class="section">
     <div class="wrap">
+        <h2 class="visually-hidden">Líneas de acción comunitaria</h2>
         <div class="row g-4 mb-5">
             <div class="col-md-6 col-lg-3">
                 <article class="activity-card">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <i class="bi bi-megaphone fs-2" style="color: var(--brand-accent);"></i>
+                        <i class="fa fa-bullhorn fs-2" style="color: var(--brand-accent);" aria-hidden="true"></i>
                         <span class="glass-pill glass-pill-gold">Permanente</span>
                     </div>
                     <h3>Asambleas Comunitarias</h3>
@@ -38,7 +39,7 @@
             <div class="col-md-6 col-lg-3">
                 <article class="activity-card">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <i class="bi bi-shield-shaded fs-2" style="color: var(--brand-primary);"></i>
+                        <i class="fa fa-shield fs-2" style="color: var(--brand-primary);" aria-hidden="true"></i>
                         <span class="glass-pill glass-pill-blue">Custodia</span>
                     </div>
                     <h3>Guardia Cimarrona</h3>
@@ -48,7 +49,7 @@
             <div class="col-md-6 col-lg-3">
                 <article class="activity-card">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <i class="bi bi-music-note-beamed fs-2" style="color: var(--brand-accent);"></i>
+                        <i class="fa fa-music fs-2" style="color: var(--brand-accent);" aria-hidden="true"></i>
                         <span class="glass-pill glass-pill-gold">Tradición</span>
                     </div>
                     <h3>Cultura y Saberes</h3>
@@ -58,7 +59,7 @@
             <div class="col-md-6 col-lg-3">
                 <article class="activity-card">
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <i class="bi bi-clipboard2-check fs-2" style="color: var(--brand-primary);"></i>
+                        <i class="fa fa-check-square-o fs-2" style="color: var(--brand-primary);" aria-hidden="true"></i>
                         <span class="glass-pill glass-pill-blue">Gestión</span>
                     </div>
                     <h3>Censo y Avales</h3>
@@ -150,9 +151,9 @@
                     </div>
                     <div class="modal-body p-4 bg-white">
                         <div class="d-flex flex-column gap-2 mb-3 small text-secondary">
-                            <div><i class="bi bi-calendar-event me-2 text-primary"></i><strong>Fecha y Hora:</strong> <span id="fcEventDate"></span></div>
-                            <div><i class="bi bi-geo-alt-fill me-2 text-danger"></i><strong>Lugar / Vereda:</strong> <span id="fcEventLocation"></span></div>
-                            <div><i class="bi bi-flag-fill me-2 text-success"></i><strong>Estado:</strong> <span id="fcEventStatus"></span></div>
+                            <div><i class="fa fa-calendar-o me-2 text-primary" aria-hidden="true"></i><strong>Fecha y Hora:</strong> <span id="fcEventDate"></span></div>
+                            <div><i class="fa fa-map-marker me-2 text-danger" aria-hidden="true"></i><strong>Lugar / Vereda:</strong> <span id="fcEventLocation"></span></div>
+                            <div><i class="fa fa-flag me-2 text-success" aria-hidden="true"></i><strong>Estado:</strong> <span id="fcEventStatus"></span></div>
                         </div>
                         <p id="fcEventDescription" class="mb-0 text-dark" style="line-height: 1.65;"></p>
                     </div>
@@ -177,7 +178,7 @@
                                 <span class="badge mb-2" style="background: var(--brand-primary); color: #ffffff;">{{ $act->category }}</span>
                                 <h3 class="h5 mb-2" style="color: var(--brand-primary);">{{ $act->title }}</h3>
                                 <p class="small mb-2" style="color: var(--brand-accent);">
-                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>Lugar: {{ $act->location ?? 'Zanjón de Garrapatero' }} · Hora: {{ $act->event_date ? $act->event_date->format('H:i A') : 'Por definir' }}
+                                    <i class="fa fa-map-marker text-danger me-1" aria-hidden="true"></i>Lugar: {{ $act->location ?? 'Zanjón de Garrapatero' }} · Hora: {{ $act->event_date ? $act->event_date->format('H:i A') : 'Por definir' }}
                                 </p>
                                 <p class="small mb-0" style="color: var(--text-muted);">{{ Str::limit($act->description, 130) }}</p>
                             </div>
@@ -218,7 +219,7 @@
 
         <div class="text-center mt-5">
             <a href="{{ route('contacto') }}" class="btn btn-main">
-                Proponer una actividad o novedad <i class="bi bi-arrow-up-right ms-2"></i>
+                Proponer una actividad o novedad <i class="fa fa-external-link ms-2" aria-hidden="true"></i>
             </a>
         </div>
     </div>

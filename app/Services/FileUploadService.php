@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 
 class FileUploadService
@@ -27,19 +28,22 @@ class FileUploadService
         int $maxHeight = 1200,
         int $quality = 82
     ): string {
+        $realPath = $file->getRealPath();
+        $contents = $realPath !== false ? @file_get_contents($realPath) : false;
+        if ($contents === false) {
+            throw new RuntimeException('No fue posible leer el archivo de imagen cargado.');
+        }
+
+        $source = @imagecreatefromstring($contents);
+        if (! $source) {
+            throw new RuntimeException('El archivo cargado no es una imagen válida o está dañado.');
+        }
+
+        $canvas = null;
+
         try {
-            $contents = file_get_contents($file->getRealPath());
-            if ($contents === false) {
-                return self::storeDirectly($file, $directory);
-            }
-
-            $source = @imagecreatefromstring($contents);
-            if (! $source) {
-                return self::storeDirectly($file, $directory);
-            }
-
             // Correct orientation from EXIF if present
-            $source = self::fixExifOrientation($source, $file->getRealPath());
+            $source = self::fixExifOrientation($source, $realPath);
 
             $origWidth = imagesx($source);
             $origHeight = imagesy($source);
@@ -84,14 +88,16 @@ class FileUploadService
                 @mkdir($dirName, 0755, true);
             }
 
-            imagewebp($canvas, $diskPath, $quality);
-
-            imagedestroy($source);
-            imagedestroy($canvas);
+            if (! imagewebp($canvas, $diskPath, $quality)) {
+                throw new RuntimeException('No fue posible procesar y guardar la imagen optimizada.');
+            }
 
             return Storage::url($relativePath);
-        } catch (Throwable) {
-            return self::storeDirectly($file, $directory);
+        } finally {
+            imagedestroy($source);
+            if ($canvas !== null) {
+                imagedestroy($canvas);
+            }
         }
     }
 
@@ -125,7 +131,7 @@ class FileUploadService
             'url' => Storage::url($path),
             'name' => $file->getClientOriginalName(),
             'size' => $file->getSize(),
-            'mime' => $file->getClientMimeType() ?: 'application/octet-stream',
+            'mime' => $file->getMimeType() ?: 'application/octet-stream',
         ];
     }
 
@@ -157,16 +163,6 @@ class FileUploadService
         if (Storage::disk('public')->exists($cleanPath)) {
             Storage::disk('public')->delete($cleanPath);
         }
-    }
-
-    /**
-     * Fallback standard storage when GD image processing fails.
-     */
-    protected static function storeDirectly(UploadedFile $file, string $directory): string
-    {
-        $path = $file->storePublicly(trim($directory, '/'), 'public');
-
-        return Storage::url($path);
     }
 
     /**
@@ -207,5 +203,26 @@ class FileUploadService
         }
 
         return $source;
+    }
+
+    /**
+     * Normalize an external URL, YouTube/Vimeo link, or internal relative path so it resolves without errors.
+     */
+    public static function normalizeUrl(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://') || str_starts_with($url, '/') || str_starts_with($url, '#')) {
+            return $url;
+        }
+
+        if (str_starts_with($url, 'www.') || preg_match('/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i', $url) === 1) {
+            return 'https://'.$url;
+        }
+
+        return '/'.ltrim($url, '/');
     }
 }

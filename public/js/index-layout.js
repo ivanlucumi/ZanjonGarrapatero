@@ -45,47 +45,90 @@
 
     const mediaImage = document.getElementById('mediaImage');
     const mediaVideo = document.getElementById('mediaVideo');
+    const mediaEmbedWrap = document.getElementById('mediaEmbedWrap');
+    const mediaIframe = document.getElementById('mediaIframe');
+    const mediaFallback = document.getElementById('mediaFallback');
+    const mediaExternalLink = document.getElementById('mediaExternalLink');
     const mediaTitle = document.getElementById('mediaModalLabel');
+
+    const resolveVideoEmbedUrl = (url) => {
+      if (!url) return null;
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch && ytMatch[1]) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+      }
+      const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vimeoMatch && vimeoMatch[1]) {
+        return `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+      }
+      return null;
+    };
+
+    const resetMediaModal = () => {
+      if (mediaImage) {
+        mediaImage.hidden = true;
+        mediaImage.removeAttribute('src');
+      }
+      if (mediaVideo) {
+        mediaVideo.hidden = true;
+        mediaVideo.pause();
+        mediaVideo.removeAttribute('src');
+      }
+      if (mediaEmbedWrap) mediaEmbedWrap.hidden = true;
+      if (mediaIframe) mediaIframe.src = '';
+      if (mediaFallback) mediaFallback.hidden = true;
+    };
+
+    const showMediaFallback = (url) => {
+      resetMediaModal();
+      if (mediaFallback && mediaExternalLink) {
+        mediaExternalLink.href = url || '#';
+        mediaFallback.hidden = false;
+      }
+    };
+
+    const openMediaInModal = (type, src, title) => {
+      const modal = getMediaModal();
+      if (!modal || !src) return;
+      resetMediaModal();
+      if (mediaTitle) {
+        mediaTitle.textContent = title || 'Galería del Consejo';
+      }
+
+      if (type === 'video') {
+        const embedUrl = resolveVideoEmbedUrl(src);
+        if (embedUrl && mediaEmbedWrap && mediaIframe) {
+          mediaEmbedWrap.hidden = false;
+          mediaIframe.src = embedUrl;
+        } else if (mediaVideo) {
+          mediaVideo.hidden = false;
+          mediaVideo.muted = false;
+          mediaVideo.src = src;
+          mediaVideo.onerror = () => showMediaFallback(src);
+          mediaVideo.load();
+          mediaVideo.play().catch(() => { });
+        }
+      } else {
+        if (mediaImage) {
+          mediaImage.hidden = false;
+          mediaImage.onerror = () => showMediaFallback(src);
+          mediaImage.src = src;
+          mediaImage.alt = title || 'Imagen del Consejo';
+        }
+      }
+      modal.show();
+    };
 
     document.querySelectorAll('.gallery-item img').forEach((image) => {
       image.addEventListener('click', () => {
         if (image.closest('[data-video-src]')) return;
-        const modal = getMediaModal();
-        if (!modal) return;
-        if (mediaVideo) {
-          mediaVideo.hidden = true;
-          mediaVideo.pause();
-        }
-        if (mediaImage) {
-          mediaImage.hidden = false;
-          mediaImage.src = image.currentSrc || image.src;
-          mediaImage.alt = image.alt;
-        }
-        if (mediaTitle) {
-          mediaTitle.textContent = image.alt || 'Galería del Consejo';
-        }
-        modal.show();
+        openMediaInModal('image', image.currentSrc || image.src, image.alt || 'Galería del Consejo');
       });
     });
 
     document.querySelectorAll('[data-video-src]').forEach((trigger) => {
       trigger.addEventListener('click', () => {
-        const modal = getMediaModal();
-        if (!modal) return;
-        if (mediaImage) {
-          mediaImage.hidden = true;
-          mediaImage.removeAttribute('src');
-        }
-        if (mediaVideo) {
-          mediaVideo.hidden = false;
-          mediaVideo.src = trigger.dataset.videoSrc;
-          mediaVideo.load();
-          mediaVideo.play().catch(() => { });
-        }
-        if (mediaTitle) {
-          mediaTitle.textContent = trigger.dataset.mediaTitle || 'Video del Consejo';
-        }
-        modal.show();
+        openMediaInModal('video', trigger.dataset.videoSrc, trigger.dataset.mediaTitle || 'Video del Consejo');
       });
     });
 
@@ -114,54 +157,87 @@
       });
     });
 
-    // Proyección de Multimedia (Imágenes y Videos desde carrusel o botones de proyección)
+    // Proyección de Multimedia (Imágenes, Videos MP4 y enlaces YouTube/Vimeo)
     document.querySelectorAll('.btn-projection, [data-projection-src]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        const modal = getMediaModal();
-        if (!modal) return;
-
         const type = btn.dataset.mediaType || 'image';
-        const src = btn.dataset.mediaSrc || btn.dataset.projectionSrc;
+        const src = btn.dataset.mediaSrc || btn.dataset.projectionSrc || '';
         const title = btn.dataset.mediaTitle || 'Proyección Comunitaria';
+        openMediaInModal(type, src, title);
+      });
+    });
 
-        if (type === 'video') {
-          if (mediaImage) {
-            mediaImage.hidden = true;
-            mediaImage.removeAttribute('src');
-          }
-          if (mediaVideo) {
-            mediaVideo.hidden = false;
-            mediaVideo.src = src;
-            mediaVideo.load();
-            mediaVideo.play().catch(() => { });
-          }
-        } else {
-          if (mediaVideo) {
-            mediaVideo.hidden = true;
-            mediaVideo.pause();
-            mediaVideo.removeAttribute('src');
-          }
-          if (mediaImage) {
-            mediaImage.hidden = false;
-            mediaImage.src = src;
-            mediaImage.alt = title;
-          }
+    // ========================================================
+    // Reproducción automática de videos y activación de audio al hacer clic
+    // ========================================================
+    const syncAudioToggleButton = (container, video) => {
+      const toggleBtn = container?.querySelector('.video-audio-toggle');
+      if (!toggleBtn || !video) return;
+      const isUnmuted = !video.muted;
+      toggleBtn.classList.toggle('is-unmuted', isUnmuted);
+      toggleBtn.setAttribute('aria-pressed', isUnmuted ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isUnmuted ? 'Silenciar audio del video' : 'Activar audio del video');
+      const icon = toggleBtn.querySelector('i');
+      const label = toggleBtn.querySelector('span');
+      if (icon) {
+        icon.className = isUnmuted ? 'fa fa-volume-up' : 'fa fa-volume-off';
+        icon.setAttribute('aria-hidden', 'true');
+      }
+      if (label) {
+        label.textContent = isUnmuted ? 'Audio activo · Clic para silenciar' : 'Silenciado · Clic para audio';
+      }
+    };
+
+    const muteAllAutoplayVideosExcept = (activeVideo = null) => {
+      document.querySelectorAll('video.js-autoplay-video').forEach((otherVideo) => {
+        if (otherVideo !== activeVideo) {
+          otherVideo.muted = true;
+          syncAudioToggleButton(otherVideo.closest('.carousel-item, .media-carousel-frame, .js-autoplay-video-box'), otherVideo);
         }
+      });
+    };
 
-        if (mediaTitle) {
-          mediaTitle.textContent = title;
+    const toggleVideoAudio = (container) => {
+      const video = container?.querySelector('video.js-autoplay-video');
+      if (!video) return;
+      const shouldUnmute = video.muted;
+      if (shouldUnmute) {
+        muteAllAutoplayVideosExcept(video);
+      }
+      video.muted = !shouldUnmute;
+      video.play().catch(() => { });
+      syncAudioToggleButton(container, video);
+    };
+
+    document.querySelectorAll('.carousel-item, .js-autoplay-video-box').forEach((videoBox) => {
+      const video = videoBox.querySelector('video.js-autoplay-video');
+      if (!video) return;
+
+      syncAudioToggleButton(videoBox, video);
+
+      const toggleBtn = videoBox.querySelector('.video-audio-toggle');
+      toggleBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleVideoAudio(videoBox);
+      });
+
+      videoBox.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, .carousel-control-glass, .carousel-indicators')) {
+          return;
         }
-
-        modal.show();
+        toggleVideoAudio(videoBox);
       });
     });
 
     // Coordinación de reproducción de videos de fondo y ciclo continuo suave
-    const heroCarouselElement = document.getElementById('inicioCarousel');
-    if (heroCarouselElement) {
-      if (window.bootstrap?.Carousel) {
-        bootstrap.Carousel.getOrCreateInstance(heroCarouselElement, {
+    ['inicioCarousel', 'videosFeaturedCarousel'].forEach((carouselId) => {
+      const carouselEl = document.getElementById(carouselId);
+      if (!carouselEl) return;
+
+      if (carouselId === 'inicioCarousel' && window.bootstrap?.Carousel) {
+        bootstrap.Carousel.getOrCreateInstance(carouselEl, {
           interval: 6500,
           ride: 'carousel',
           pause: 'hover',
@@ -171,16 +247,15 @@
       }
 
       const playActiveVideo = () => {
-        const activeItem = heroCarouselElement.querySelector('.carousel-item.active');
-        const video = activeItem?.querySelector('video.carousel-media');
+        const activeItem = carouselEl.querySelector('.carousel-item.active');
+        const video = activeItem?.querySelector('video.carousel-media, video.js-autoplay-video');
         if (video) {
           video.play().catch(() => { });
         }
       };
 
-      heroCarouselElement.addEventListener('slide.bs.carousel', (e) => {
-        // Al comenzar la transición suave, iniciar reproducción del video entrante
-        const enteringVideo = e.relatedTarget?.querySelector('video.carousel-media');
+      carouselEl.addEventListener('slide.bs.carousel', (e) => {
+        const enteringVideo = e.relatedTarget?.querySelector('video.carousel-media, video.js-autoplay-video');
         if (enteringVideo) {
           try {
             enteringVideo.currentTime = 0;
@@ -189,25 +264,19 @@
         }
       });
 
-      heroCarouselElement.addEventListener('slid.bs.carousel', () => {
-        // Al terminar el fundido, pausar los videos de slides inactivos para liberar recursos
-        heroCarouselElement.querySelectorAll('.carousel-item:not(.active) video.carousel-media').forEach((video) => {
+      carouselEl.addEventListener('slid.bs.carousel', () => {
+        carouselEl.querySelectorAll('.carousel-item:not(.active) video.carousel-media, .carousel-item:not(.active) video.js-autoplay-video').forEach((video) => {
           video.pause();
+          video.muted = true;
+          syncAudioToggleButton(video.closest('.carousel-item'), video);
         });
       });
 
-      // Asegurar reproducción inicial si el primer slide es un video
       playActiveVideo();
-    }
+    });
 
     mediaModalElement?.addEventListener('hidden.bs.modal', () => {
-      if (mediaVideo) {
-        mediaVideo.pause();
-        mediaVideo.removeAttribute('src');
-      }
-      if (mediaImage) {
-        mediaImage.removeAttribute('src');
-      }
+      resetMediaModal();
     });
 
     const parallax = document.querySelector('[data-parallax]');
@@ -278,18 +347,24 @@
       }
     }
 
-    // Efecto sutil de elevación y blur en navbar al hacer scroll
+    // Efecto de separación flotante en navbar al hacer scroll
     const navbar = document.querySelector('.navbar');
     if (navbar) {
-      const checkNavbarScroll = () => {
-        if (window.scrollY > 25) {
-          navbar.classList.add('navbar-scrolled');
-        } else {
-          navbar.classList.remove('navbar-scrolled');
+      let navbarScrollTicking = false;
+      const syncNavbarScroll = () => {
+        const scrollTop = window.scrollY || window.pageYOffset || 0;
+        navbar.classList.toggle('navbar-scrolled', scrollTop > 16);
+        navbarScrollTicking = false;
+      };
+      const onNavbarScroll = () => {
+        if (!navbarScrollTicking) {
+          navbarScrollTicking = true;
+          window.requestAnimationFrame(syncNavbarScroll);
         }
       };
-      window.addEventListener('scroll', checkNavbarScroll, { passive: true });
-      checkNavbarScroll();
+      window.addEventListener('scroll', onNavbarScroll, { passive: true });
+      window.addEventListener('pageshow', syncNavbarScroll);
+      syncNavbarScroll();
     }
 
     // Efecto sutil de inclinación 3D táctil en la tarjeta orbital (Desktop)
@@ -308,22 +383,28 @@
     }
 
     // ========================================================
-    // Efecto Agua (Water Ripple) al hacer clic en botones y enlaces
+    // Efecto Gota en el Agua (Water Ripple) al pasar el cursor y al hacer clic
     // ========================================================
+    const spawnWaterRipple = (el, e) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.72;
+      const clientX = typeof e.clientX === 'number' && e.clientX > 0 ? e.clientX : rect.left + rect.width / 2;
+      const clientY = typeof e.clientY === 'number' && e.clientY > 0 ? e.clientY : rect.top + rect.height / 2;
+      const ripple = document.createElement('span');
+      ripple.className = 'water-ripple';
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${clientY - rect.top - size / 2}px`;
+      el.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    };
+
     const rippleTargets = document.querySelectorAll('.btn, .btn-main, .btn-ghost, .btn-glass, .btn-glass-light, .btn-projection, .btn-water, .nav-link, .nav-cta');
     rippleTargets.forEach((el) => {
-      el.addEventListener('click', (e) => {
-        const rect = el.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        const ripple = document.createElement('span');
-        ripple.className = 'water-ripple';
-        ripple.style.width = `${size}px`;
-        ripple.style.height = `${size}px`;
-        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-        el.appendChild(ripple);
-        ripple.addEventListener('animationend', () => ripple.remove());
-      });
+      el.addEventListener('mouseenter', (e) => spawnWaterRipple(el, e));
+      el.addEventListener('click', (e) => spawnWaterRipple(el, e));
     });
   });
 })();

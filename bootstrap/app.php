@@ -8,7 +8,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,7 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $proxies = env('TRUSTED_PROXIES');
+        if ($proxies) {
+            $middleware->trustProxies(at: $proxies);
+        }
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
@@ -37,6 +44,37 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $renderPageExpired = function (Request $request): ?Response {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            if (Auth::check()) {
+                Auth::logout();
+            }
+
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+
+            return response()->view('errors.419', [
+                'redirectUrl' => route('index'),
+            ], 419);
+        };
+
+        $exceptions->render(function (TokenMismatchException $e, Request $request) use ($renderPageExpired): ?Response {
+            return $renderPageExpired($request);
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($renderPageExpired): ?Response {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            return $renderPageExpired($request);
+        });
 
         $exceptions->report(function (Throwable $e): void {
             app(ErrorNotificationService::class)->handle($e);

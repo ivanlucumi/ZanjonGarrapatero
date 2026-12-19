@@ -91,7 +91,7 @@ class BoardMemberController extends Controller
         }
 
         $member->sort_order = $validated['sort_order'] ?? 0;
-        $member->is_visible = $request->boolean('is_visible', true);
+        $member->is_visible = true;
         $member->created_by = $user->id;
         $member->save();
 
@@ -139,8 +139,8 @@ class BoardMemberController extends Controller
             $member->photo_url = FileUploadService::optimizeAndStoreImage($request->file('photo_file'), 'board', 800, 800);
         }
 
-        $member->sort_order = $validated['sort_order'] ?? 0;
-        $member->is_visible = $request->boolean('is_visible', true);
+        $member->sort_order = $validated['sort_order'] ?? $member->sort_order;
+        $member->is_visible = $request->has('is_visible') ? $request->boolean('is_visible') : $member->is_visible;
         $member->save();
 
         AuditService::log(

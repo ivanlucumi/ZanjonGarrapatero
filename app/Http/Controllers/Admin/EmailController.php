@@ -27,6 +27,17 @@ class EmailController extends Controller
     public const MAX_DIRECT_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
     /**
+     * Allowed attachment extensions after server-side MIME/extension validation.
+     *
+     * @var list<string>
+     */
+    private const ALLOWED_ATTACHMENT_EXTENSIONS = [
+        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+        'txt', 'csv', 'zip', 'jpg', 'jpeg', 'png', 'webp',
+        'mp4', 'webm',
+    ];
+
+    /**
      * Display the history of institutional emails sent (Individual, Role, Massive).
      */
     public function index(Request $request): View
@@ -224,7 +235,13 @@ class EmailController extends Controller
 
         foreach ($files as $file) {
             $originalName = $file->getClientOriginalName();
-            $safeName = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)).'-'.Str::random(6).'.'.$file->getClientOriginalExtension();
+            $guessedExtension = strtolower((string) $file->guessExtension());
+            $clientExtension = strtolower((string) $file->getClientOriginalExtension());
+            $safeExtension = in_array($guessedExtension, self::ALLOWED_ATTACHMENT_EXTENSIONS, true)
+                ? $guessedExtension
+                : (in_array($clientExtension, self::ALLOWED_ATTACHMENT_EXTENSIONS, true) ? $clientExtension : 'bin');
+            $baseName = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'adjunto';
+            $safeName = $baseName.'-'.Str::random(8).'.'.$safeExtension;
             $storedPath = $file->storeAs('email-attachments/'.now()->format('Y/m'), $safeName, 'public');
             $fullPath = Storage::disk('public')->path($storedPath);
             $publicUrl = asset('storage/'.$storedPath);

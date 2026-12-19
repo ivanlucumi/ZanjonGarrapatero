@@ -46,25 +46,121 @@ class AdminRoleAccessTest extends TestCase
             'vereda' => 'San Antonio',
         ]);
 
-        // Access users index
+        // Access users index and confirm modal is rendered outside .admin-wrapper/.admin-card
         $indexResponse = $this->actingAs($superAdmin)->get('/admin/users');
         $indexResponse->assertStatus(200);
         $indexResponse->assertSee($targetUser->name);
+        $indexResponse->assertSee("data-bs-target=\"#editUserModal{$targetUser->id}\"", false);
+        $indexResponse->assertSee("id=\"editUserModal{$targetUser->id}\"", false);
+        $indexResponse->assertSee(route('admin.users.update-role', $targetUser), false);
+
+        $html = $indexResponse->getContent();
+        $wrapperClosePos = strpos($html, '</footer');
+        $modalPos = strpos($html, "id=\"editUserModal{$targetUser->id}\"");
+        $this->assertNotFalse($wrapperClosePos);
+        $this->assertNotFalse($modalPos);
+        $this->assertGreaterThan(
+            $wrapperClosePos,
+            $modalPos,
+            'Edit user modal must render outside .admin-card and .admin-wrapper to prevent backdrop/z-index trapping.'
+        );
 
         // Update target user role to Admin
-        $patchResponse = $this->actingAs($superAdmin)->patch("/admin/users/{$targetUser->id}/role", [
-            'role' => UserRole::Admin->value,
-            'vereda' => 'Dominguillo',
-            'phone' => '3123456789',
-            'document_number' => '1029384756',
-        ]);
+        $patchResponse = $this->actingAs($superAdmin)
+            ->from('/admin/users')
+            ->patch("/admin/users/{$targetUser->id}/role", [
+                'role' => UserRole::Admin->value,
+                'vereda' => 'Dominguillo',
+                'phone' => '3123456789',
+                'document_number' => '1029384756',
+            ]);
 
+        $patchResponse->assertRedirect('/admin/users');
         $patchResponse->assertSessionHas('success');
         $this->assertDatabaseHas('users', [
             'id' => $targetUser->id,
             'role' => UserRole::Admin->value,
             'vereda' => 'Dominguillo',
+            'phone' => '3123456789',
+            'document_number' => '1029384756',
         ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'cambio_rol_usuario',
+            'entity_id' => $targetUser->id,
+            'user_id' => $superAdmin->id,
+        ]);
+    }
+
+    public function test_super_admin_cannot_change_own_role_but_can_update_own_profile(): void
+    {
+        $superAdmin = User::factory()->create([
+            'role' => UserRole::SuperAdmin,
+            'vereda' => 'San Antonio',
+        ]);
+
+        // Attempt to downgrade own role must be rejected with 403 and audited
+        $selfRoleResponse = $this->actingAs($superAdmin)->patch(
+            route('admin.users.update-role', $superAdmin),
+            [
+                'role' => UserRole::Admin->value,
+                'vereda' => 'Dominguillo',
+            ]
+        );
+
+        $selfRoleResponse->assertStatus(403);
+        $this->assertSame(UserRole::SuperAdmin, $superAdmin->fresh()->role);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'intento_cambio_rol_propio',
+            'entity_id' => $superAdmin->id,
+            'user_id' => $superAdmin->id,
+        ]);
+
+        // Keeping own role while updating territorial profile succeeds
+        $selfProfileResponse = $this->actingAs($superAdmin)
+            ->from('/admin/users')
+            ->patch(route('admin.users.update-role', $superAdmin), [
+                'role' => UserRole::SuperAdmin->value,
+                'vereda' => 'Dominguillo',
+                'phone' => '3001112233',
+            ]);
+
+        $selfProfileResponse->assertRedirect('/admin/users');
+        $selfProfileResponse->assertSessionHas('success');
+        $this->assertDatabaseHas('users', [
+            'id' => $superAdmin->id,
+            'role' => UserRole::SuperAdmin->value,
+            'vereda' => 'Dominguillo',
+            'phone' => '3001112233',
+        ]);
+    }
+
+    public function test_non_super_admin_cannot_update_user_roles(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+        ]);
+
+        $usuario = User::factory()->create([
+            'role' => UserRole::Usuario,
+        ]);
+
+        $targetUser = User::factory()->create([
+            'role' => UserRole::Usuario,
+        ]);
+
+        $adminResponse = $this->actingAs($admin)->patch(
+            route('admin.users.update-role', $targetUser),
+            ['role' => UserRole::SuperAdmin->value]
+        );
+        $adminResponse->assertStatus(403);
+
+        $usuarioResponse = $this->actingAs($usuario)->patch(
+            route('admin.users.update-role', $targetUser),
+            ['role' => UserRole::Admin->value]
+        );
+        $usuarioResponse->assertStatus(403);
+
+        $this->assertSame(UserRole::Usuario, $targetUser->fresh()->role);
     }
 
     public function test_admin_can_access_dashboard_and_survey_management(): void
@@ -227,7 +323,10 @@ class AdminRoleAccessTest extends TestCase
         $response->assertSee('admin-main');
         $response->assertDontSee('admin-role-switcher-grid');
         $response->assertDontSee('Simular Rol (Demo)');
-        $response->assertSee('admin-mobile-topbar');
+        $response->assertSee('admin-content-topbar');
+        $response->assertSee('id="adminSidebarToggle"', false);
+        $response->assertDontSee('admin-mobile-topbar');
+        $response->assertDontSee('adminSidebarToggle2');
     }
 
     public function test_standard_user_is_forbidden_from_all_cms_and_document_routes(): void

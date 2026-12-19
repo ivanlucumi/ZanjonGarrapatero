@@ -37,6 +37,9 @@ class StoreCarouselSlideRequest extends FormRequest
             'secondary_button_text' => ['nullable', 'string', 'max:100'],
             'secondary_button_url' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_unlimited' => ['nullable', 'boolean'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'is_visible' => ['nullable', 'boolean'],
         ];
     }

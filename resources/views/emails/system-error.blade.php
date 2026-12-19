@@ -21,7 +21,7 @@
                                             Consejo Comunitario Zanjón de Garrapatero
                                         </div>
                                         <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #ffffff; display: flex; align-items: center;">
-                                            ⚠️ Notificación de Error del Sistema
+                                            [ALERTA] Notificación de Error del Sistema
                                         </h1>
                                     </td>
                                     <td align="right" valign="middle">
@@ -54,7 +54,7 @@
                             <!-- Details Table -->
                             <div style="margin-bottom: 24px;">
                                 <h3 style="margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; font-weight: 700;">
-                                    📌 Datos del Contexto de Ejecución
+                                    Datos del Contexto de Ejecución
                                 </h3>
                                 
                                 <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; font-size: 13px;">
@@ -99,7 +99,7 @@
                             <!-- Stack trace box -->
                             <div>
                                 <h3 style="margin: 0 0 8px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; font-weight: 700;">
-                                    🔍 Traza de Ejecución (Stack Trace)
+                                    Traza de Ejecución (Stack Trace)
                                 </h3>
                                 <div style="background-color: #0f172a; border-radius: 8px; padding: 14px; overflow-x: auto; max-height: 280px;">
                                     <pre style="margin: 0; font-family: Consolas, 'Fira Code', Monaco, monospace; font-size: 11px; line-height: 1.6; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;">{{ $errorData['trace'] }}</pre>

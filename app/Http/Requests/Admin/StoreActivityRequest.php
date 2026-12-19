@@ -31,6 +31,7 @@ class StoreActivityRequest extends FormRequest
             'event_date' => ['nullable', 'date'],
             'active_from' => ['nullable', 'date'],
             'active_until' => ['nullable', 'date', 'after_or_equal:active_from'],
+            'is_unlimited' => ['nullable', 'boolean'],
             'status' => ['required', 'string', 'max:40'],
             'is_visible' => ['nullable', 'boolean'],
         ];

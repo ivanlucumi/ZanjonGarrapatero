@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePublicationRequest;
 use App\Http\Requests\Admin\UpdatePublicationRequest;
 use App\Models\Publication;
+use App\Models\PublicationCategory;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\FileUploadService;
@@ -50,9 +51,11 @@ class PublicationController extends Controller
         }
 
         $publications = $query->latest('id')->paginate(12)->withQueryString();
+        $categories = PublicationCategory::query()->visible()->ordered()->get();
 
         return view('admin.publications.index', [
             'publications' => $publications,
+            'categories' => $categories,
             'search' => $search,
             'status' => $status,
             'category' => $category,
@@ -64,7 +67,11 @@ class PublicationController extends Controller
      */
     public function create(): View
     {
-        return view('admin.publications.create');
+        $categories = PublicationCategory::query()->visible()->ordered()->get();
+
+        return view('admin.publications.create', [
+            'categories' => $categories,
+        ]);
     }
 
     /**
@@ -95,7 +102,7 @@ class PublicationController extends Controller
             $publication->attachment_size = $attachment['size'];
         }
 
-        $publication->is_visible = $request->boolean('is_visible', true);
+        $publication->is_visible = true;
         $publication->published_at = now();
         $publication->active_from = $validated['active_from'] ?? null;
         $publication->active_until = $validated['active_until'] ?? null;
@@ -119,9 +126,11 @@ class PublicationController extends Controller
     public function edit(int $id): View
     {
         $publication = Publication::withTrashed()->findOrFail($id);
+        $categories = PublicationCategory::query()->visible()->ordered()->get();
 
         return view('admin.publications.edit', [
             'publication' => $publication,
+            'categories' => $categories,
         ]);
     }
 
@@ -150,9 +159,9 @@ class PublicationController extends Controller
             $publication->attachment_size = $attachment['size'];
         }
 
-        $publication->is_visible = $request->boolean('is_visible', true);
-        $publication->active_from = $validated['active_from'] ?? null;
-        $publication->active_until = $validated['active_until'] ?? null;
+        $publication->is_visible = $request->has('is_visible') ? $request->boolean('is_visible') : $publication->is_visible;
+        $publication->active_from = $validated['active_from'] ?? $publication->active_from;
+        $publication->active_until = $request->boolean('is_unlimited', false) ? null : ($validated['active_until'] ?? null);
         $publication->save();
 
         AuditService::log(

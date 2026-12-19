@@ -91,20 +91,20 @@ class Document extends Model
     }
 
     /**
-     * Bootstrap icon corresponding to file type.
+     * Font Awesome 4.7.0 icon corresponding to file type.
      */
     public function fileIcon(): string
     {
         $ext = strtolower(pathinfo($this->file_name, PATHINFO_EXTENSION));
 
         return match ($ext) {
-            'pdf' => 'bi-file-earmark-pdf text-danger',
-            'doc', 'docx' => 'bi-file-earmark-word text-primary',
-            'xls', 'xlsx', 'csv' => 'bi-file-earmark-excel text-success',
-            'ppt', 'pptx' => 'bi-file-earmark-slides text-warning',
-            'zip', 'rar', '7z', 'tar', 'gz' => 'bi-file-earmark-zip text-info',
-            'jpg', 'jpeg', 'png', 'webp' => 'bi-file-earmark-image text-secondary',
-            default => 'bi-file-earmark-text text-secondary',
+            'pdf' => 'fa-file-pdf-o text-danger',
+            'doc', 'docx' => 'fa-file-word-o text-primary',
+            'xls', 'xlsx', 'csv' => 'fa-file-excel-o text-success',
+            'ppt', 'pptx' => 'fa-file-powerpoint-o text-warning',
+            'zip', 'rar', '7z', 'tar', 'gz' => 'fa-file-archive-o text-info',
+            'jpg', 'jpeg', 'png', 'webp' => 'fa-file-image-o text-secondary',
+            default => 'fa-file-text-o text-secondary',
         };
     }
 

@@ -55,7 +55,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-main w-100 justify-content-center py-3 fs-6">
-                        <i class="bi bi-person-check me-2"></i> {{ __('Completar Registro') }}
+                        <i class="fa fa-user-circle-o me-2" aria-hidden="true"></i> {{ __('Completar Registro') }}
                     </button>
                 </form>
 

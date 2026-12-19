@@ -8,14 +8,14 @@
         <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
             <div>
                 <a href="{{ route('admin.messages.index') }}" class="btn btn-sm btn-admin-outline mb-2">
-                    <i class="bi bi-arrow-left"></i> Volver al Buzón
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver al Buzón
                 </a>
                 <h2 class="h3 fw-bold text-dark mb-1">Solicitud / Mensaje de {{ $message->name }}</h2>
                 <p class="text-muted small mb-0">Radicado el {{ $message->created_at->format('d/m/Y \a \l\a\s H:i') }} ({{ $message->created_at->diffForHumans() }})</p>
             </div>
             @if($message->trashed())
                 <span class="badge bg-danger-subtle text-danger border border-danger p-2">
-                    <i class="bi bi-archive-fill me-1"></i> Mensaje archivado en histórico (SoftDelete)
+                    <i class="fa fa-archive me-1" aria-hidden="true"></i> Mensaje archivado en histórico (SoftDelete)
                 </span>
             @endif
         </div>
@@ -24,7 +24,7 @@
         <div class="admin-card mb-4">
             <div class="admin-card-header d-flex justify-content-between align-items-center">
                 <h3 class="admin-card-title mb-0">
-                    <i class="bi bi-envelope-open text-primary"></i>
+                    <i class="fa fa-envelope-open-o text-primary" aria-hidden="true"></i>
                     Información del Remitente
                 </h3>
                 @php
@@ -47,8 +47,8 @@
                     <div class="col-12 col-md-4">
                         <span class="text-muted small d-block">Teléfono / WhatsApp:</span>
                         @if($message->phone)
-                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $message->phone) }}" target="_blank" class="text-success fw-semibold">
-                                <i class="bi bi-whatsapp me-1"></i>{{ $message->phone }}
+                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $message->phone) }}" target="_blank" rel="noopener noreferrer" class="text-success fw-semibold">
+                                <i class="fa fa-whatsapp me-1" aria-hidden="true"></i>{{ $message->phone }}
                             </a>
                         @else
                             <span class="text-muted">No suministrado</span>
@@ -57,7 +57,7 @@
                     <div class="col-12 col-md-6">
                         <span class="text-muted small d-block">Vereda o Territorio:</span>
                         <span class="badge bg-light text-dark border fs-6">
-                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ $message->territory }}
+                            <i class="fa fa-map-marker text-danger me-1" aria-hidden="true"></i>{{ $message->territory }}
                         </span>
                     </div>
                     <div class="col-12 col-md-6">
@@ -77,7 +77,7 @@
         <div class="admin-card">
             <div class="admin-card-header">
                 <h3 class="admin-card-title">
-                    <i class="bi bi-pencil-square text-warning"></i>
+                    <i class="fa fa-pencil-square-o text-warning" aria-hidden="true"></i>
                     Atención Administrativa & Notas Internas
                 </h3>
             </div>
@@ -106,17 +106,17 @@
 
                     @if($message->attendedByUser)
                         <div class="alert alert-light border small text-muted mb-4 py-2">
-                            <i class="bi bi-clock-history me-1"></i> Última atención registrada por <strong>{{ $message->attendedByUser->name }}</strong> el {{ $message->attended_at?->format('d/m/Y H:i') }}.
+                            <i class="fa fa-history me-1" aria-hidden="true"></i> Última atención registrada por <strong>{{ $message->attendedByUser->name }}</strong> el {{ $message->attended_at?->format('d/m/Y H:i') }}.
                         </div>
                     @endif
 
                     <div class="d-flex justify-content-between align-items-center border-top pt-3">
                         <a href="mailto:{{ $message->email }}?subject=Respuesta a su solicitud - Consejo Comunitario Zanjón de Garrapatero" class="btn btn-outline-primary">
-                            <i class="bi bi-reply-fill me-1"></i> Responder por Correo
+                            <i class="fa fa-reply me-1" aria-hidden="true"></i> Responder por Correo
                         </a>
 
                         <button type="submit" class="btn btn-admin-primary">
-                            <i class="bi bi-save me-1"></i> Guardar Estado y Notas
+                            <i class="fa fa-floppy-o me-1" aria-hidden="true"></i> Guardar Estado y Notas
                         </button>
                     </div>
                 </form>

@@ -10,7 +10,7 @@
         <p class="text-muted small mb-0">Envía comunicados individuales, segmentados por rol o masivos a todos los comuneros inscritos.</p>
     </div>
     <a href="{{ route('admin.emails.create') }}" class="btn btn-admin-gold">
-        <i class="bi bi-send-plus-fill"></i> Redactar Correo
+        <i class="fa fa-paper-plane" aria-hidden="true"></i> Redactar Correo
     </a>
 </div>
 
@@ -42,11 +42,11 @@
                     <tr>
                         <td>
                             @if($email->send_type === 'massive')
-                                <span class="badge bg-warning text-dark"><i class="bi bi-broadcast me-1"></i> Masivo</span>
+                                <span class="badge bg-warning text-dark"><i class="fa fa-rss me-1" aria-hidden="true"></i> Masivo</span>
                             @elseif($email->send_type === 'role')
-                                <span class="badge bg-info text-dark"><i class="bi bi-people-fill me-1"></i> Rol: {{ $email->target_role }}</span>
+                                <span class="badge bg-info text-dark"><i class="fa fa-users me-1" aria-hidden="true"></i> Rol: {{ $email->target_role }}</span>
                             @else
-                                <span class="badge bg-secondary"><i class="bi bi-person-fill me-1"></i> Individual</span>
+                                <span class="badge bg-secondary"><i class="fa fa-user me-1" aria-hidden="true"></i> Individual</span>
                             @endif
                         </td>
                         <td class="fw-semibold text-dark">{{ $email->subject }}</td>
@@ -58,14 +58,14 @@
                         <td class="small text-muted">{{ $email->sent_at?->format('d/m/Y H:i') ?? $email->created_at->format('d/m/Y H:i') }}</td>
                         <td class="text-end">
                             <a href="{{ route('admin.emails.show', $email->id) }}" class="btn btn-sm btn-admin-outline">
-                                <i class="bi bi-eye"></i> Ver detalle
+                                <i class="fa fa-eye" aria-hidden="true"></i> Ver detalle
                             </a>
                         </td>
                     </tr>
                 @empty
                     <tr>
                         <td colspan="6" class="text-center py-5 text-muted">
-                            <i class="bi bi-envelope-open fs-2 d-block mb-2"></i>
+                            <i class="fa fa-envelope-open-o fs-2 d-block mb-2" aria-hidden="true"></i>
                             Aún no se han enviado correos desde el panel administrativo.
                         </td>
                     </tr>

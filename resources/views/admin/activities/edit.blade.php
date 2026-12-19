@@ -8,14 +8,14 @@
         <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
             <div>
                 <a href="{{ route('admin.activities.index') }}" class="btn btn-sm btn-admin-outline mb-2">
-                    <i class="bi bi-arrow-left"></i> Volver a Actividades
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver a Actividades
                 </a>
                 <h2 class="h3 fw-bold text-dark mb-1">Editar Actividad Comunitaria</h2>
                 <p class="text-muted small mb-0">Modifica datos o estado. Todos los cambios se registrarán en la bitácora de auditoría.</p>
             </div>
             @if($activity->trashed())
                 <span class="badge bg-danger-subtle text-danger border border-danger p-2">
-                    <i class="bi bi-archive-fill me-1"></i> Actividad en histórico (SoftDelete)
+                    <i class="fa fa-archive me-1" aria-hidden="true"></i> Actividad en histórico (SoftDelete)
                 </span>
             @endif
         </div>
@@ -23,7 +23,7 @@
         <div class="admin-card">
             <div class="admin-card-header">
                 <h3 class="admin-card-title">
-                    <i class="bi bi-calendar-event text-warning"></i>
+                    <i class="fa fa-calendar-o text-warning" aria-hidden="true"></i>
                     Editar: {{ $activity->title }}
                 </h3>
             </div>
@@ -69,17 +69,26 @@
                             <input type="text" name="location" id="location" class="form-control rounded-3" value="{{ old('location', $activity->location) }}">
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label for="active_from" class="form-label fw-bold small text-dark">Publicación Visible Desde (Opcional)</label>
+                        <div class="col-12 col-md-4">
+                            <label for="active_from" class="form-label fw-bold small text-dark">Visible Desde (Fecha)</label>
                             <input type="datetime-local" name="active_from" id="active_from" class="form-control rounded-3" value="{{ old('active_from', $activity->active_from ? $activity->active_from->format('Y-m-d\TH:i') : '') }}">
                         </div>
 
-                        <div class="col-12 col-md-6">
-                            <label for="active_until" class="form-label fw-bold small text-dark">Publicación Visible Hasta (Opcional)</label>
+                        <div class="col-12 col-md-4" id="actEndsAtWrap">
+                            <label for="active_until" class="form-label fw-bold small text-dark">Visible Hasta (Opcional)</label>
                             <input type="datetime-local" name="active_until" id="active_until" class="form-control rounded-3" value="{{ old('active_until', $activity->active_until ? $activity->active_until->format('Y-m-d\TH:i') : '') }}">
                         </div>
 
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-4 d-flex align-items-end">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="act_is_unlimited" name="is_unlimited" value="1" {{ $activity->active_until === null ? 'checked' : '' }}>
+                                <label class="form-check-label fw-bold text-dark" for="act_is_unlimited">
+                                    Mostrar ilimitadamente
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
                             <label for="status" class="form-label fw-bold small text-dark">Estado del Evento <span class="text-danger">*</span></label>
                             <select name="status" id="status" class="form-select rounded-3" required>
                                 <option value="programada" {{ old('status', $activity->status) == 'programada' ? 'selected' : '' }}>Programada (Próxima)</option>
@@ -87,15 +96,6 @@
                                 <option value="finalizada" {{ old('status', $activity->status) == 'finalizada' ? 'selected' : '' }}>Finalizada</option>
                                 <option value="cancelada" {{ old('status', $activity->status) == 'cancelada' ? 'selected' : '' }}>Cancelada</option>
                             </select>
-                        </div>
-
-                        <div class="col-12 col-md-6 d-flex align-items-center mt-md-4 pt-md-2">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="is_visible" name="is_visible" value="1" {{ old('is_visible', $activity->is_visible) ? 'checked' : '' }}>
-                                <label class="form-check-label fw-bold text-dark" for="is_visible">
-                                    Visible en el portal público
-                                </label>
-                            </div>
                         </div>
 
                         <div class="col-12">
@@ -111,7 +111,7 @@
                         <div class="d-flex gap-2">
                             <a href="{{ route('admin.activities.index') }}" class="btn btn-outline-secondary">Cancelar</a>
                             <button type="submit" class="btn btn-admin-primary">
-                                <i class="bi bi-save me-1"></i> Guardar Modificaciones
+                                <i class="fa fa-floppy-o me-1" aria-hidden="true"></i> Guardar Modificaciones
                             </button>
                         </div>
                     </div>
@@ -120,4 +120,22 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const unlimitedInput = document.getElementById('act_is_unlimited');
+        const activeUntilInput = document.getElementById('active_until');
+        const wrap = document.getElementById('actEndsAtWrap');
+        const sync = () => {
+            if (!unlimitedInput || !activeUntilInput || !wrap) return;
+            const isUnlimited = unlimitedInput.checked;
+            activeUntilInput.disabled = isUnlimited;
+            if (isUnlimited) activeUntilInput.value = '';
+            wrap.style.opacity = isUnlimited ? '0.5' : '1';
+        };
+        unlimitedInput?.addEventListener('change', sync);
+        sync();
+    });
+</script>
+@endpush
 @endsection

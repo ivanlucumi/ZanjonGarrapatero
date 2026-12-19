@@ -18,6 +18,7 @@ class AuditController extends Controller
         $search = $request->query('search');
         $action = $request->query('action');
         $entityType = $request->query('entity_type');
+        $stateGroup = $request->query('state_group');
 
         $query = AuditLog::query()->with('user');
 
@@ -26,7 +27,8 @@ class AuditController extends Controller
                 $q->where('description', 'like', "%{$search}%")
                     ->orWhere('user_name', 'like', "%{$search}%")
                     ->orWhere('entity_title', 'like', "%{$search}%")
-                    ->orWhere('ip_address', 'like', "%{$search}%");
+                    ->orWhere('ip_address', 'like', "%{$search}%")
+                    ->orWhere('user_agent', 'like', "%{$search}%");
             });
         }
 
@@ -36,6 +38,24 @@ class AuditController extends Controller
 
         if ($entityType) {
             $query->where('entity_type', $entityType);
+        }
+
+        if ($stateGroup === 'published') {
+            $query->where('action', 'like', 'crear_%');
+        } elseif ($stateGroup === 'activated') {
+            $query->where(function ($q): void {
+                $q->where('action', 'like', 'restaurar_%')
+                    ->orWhere('description', 'like', '%visible%')
+                    ->orWhere('description', 'like', '%Activo%');
+            });
+        } elseif ($stateGroup === 'inactivated') {
+            $query->where(function ($q): void {
+                $q->where('action', 'like', 'inactivar_%')
+                    ->orWhere('description', 'like', '%oculto%')
+                    ->orWhere('description', 'like', '%Inactivo%');
+            });
+        } elseif ($stateGroup === 'updated') {
+            $query->where('action', 'like', 'actualizar_%');
         }
 
         $logs = $query->latest('id')->paginate(20)->withQueryString();
@@ -60,6 +80,7 @@ class AuditController extends Controller
             'search' => $search,
             'action' => $action,
             'entityType' => $entityType,
+            'stateGroup' => $stateGroup,
             'actionTypes' => $actionTypes,
             'entityTypes' => $entityTypes,
         ]);

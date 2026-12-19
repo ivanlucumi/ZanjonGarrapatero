@@ -8,7 +8,7 @@
             <div class="d-flex align-items-center gap-3 mb-4">
                 <img src="{{ asset('logo/logo.webp') }}" alt="Logo Consejo Comunitario Zanjón de Garrapatero" width="56" height="56" class="brand-mark">
                 <div>
-                    <h2 class="serif h4 mb-0 text-white">Zanjón de Garrapatero</h2>
+                    <div class="serif h4 mb-0 text-white fw-bold">Zanjón de Garrapatero</div>
                     <small style="color: var(--brand-accent); letter-spacing: 0.12em;" class="text-uppercase fw-bold">Consejo Comunitario Afro</small>
                 </div>
             </div>
@@ -19,7 +19,7 @@
             </p>
 
             <div class="login-feature-item">
-                <i class="bi bi-shield-shaded"></i>
+                <i class="fa fa-shield" aria-hidden="true"></i>
                 <div>
                     <strong class="d-block text-white">Ley 70 de 1993</strong>
                     <small style="color: rgba(244, 241, 234, 0.75);">Garantía de derechos colectivos y titulación ancestral.</small>
@@ -27,7 +27,7 @@
             </div>
 
             <div class="login-feature-item">
-                <i class="bi bi-people"></i>
+                <i class="fa fa-users" aria-hidden="true"></i>
                 <div>
                     <strong class="d-block text-white">Censo y avales comunitarios</strong>
                     <small style="color: rgba(244, 241, 234, 0.75);">Atención transparente y sin intermediarios para las familias.</small>
@@ -95,12 +95,12 @@
                     @enderror
 
                     <button type="submit" class="btn btn-main w-100 justify-content-center py-3 fs-6">
-                        <i class="bi bi-box-arrow-in-right me-2"></i> {{ __('Iniciar Sesión') }}
+                        <i class="fa fa-sign-in me-2" aria-hidden="true"></i> {{ __('Iniciar Sesión') }}
                     </button>
 
                     @if (config('services.recaptcha.enabled') && config('services.recaptcha.site_key'))
                         <div class="text-center mt-3 small text-muted" style="font-size: 0.75rem;">
-                            <i class="bi bi-shield-check text-success me-1"></i> Protegido por Google reCAPTCHA v3
+                            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i> Protegido por Google reCAPTCHA v3
                         </div>
                     @endif
                 </form>

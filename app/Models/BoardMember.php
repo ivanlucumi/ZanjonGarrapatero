@@ -27,6 +27,20 @@ class BoardMember extends Model
     use HasFactory, SoftDeletes;
 
     /**
+     * Canonical organigrama nodes matching the Consejo Comunitario governance structure.
+     *
+     * @var array<int, string>
+     */
+    public const ORGANIGRAMA_INSTANCES = [
+        'Asamblea General',
+        'Representante Legal',
+        'Junta Directiva',
+        'Palenques',
+        'Organizaciones Gremiales',
+        'Guardia Cimarrona',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

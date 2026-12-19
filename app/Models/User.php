@@ -30,6 +30,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'failed_login_attempts' => 'integer',
+            'locked_until' => 'datetime',
+            'last_failed_login_at' => 'datetime',
         ];
     }
 
@@ -102,5 +105,25 @@ class User extends Authenticatable
         $surveyId = $survey instanceof Survey ? $survey->id : $survey;
 
         return $this->surveyResponses()->where('survey_id', $surveyId)->exists();
+    }
+
+    /**
+     * Determine whether the user's account is currently locked due to failed logins.
+     */
+    public function isLocked(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    /**
+     * Get the remaining lockout duration in whole seconds (0 if not locked).
+     */
+    public function lockoutRemainingSeconds(): int
+    {
+        if (! $this->isLocked()) {
+            return 0;
+        }
+
+        return (int) max(0, ceil(now()->diffInSeconds($this->locked_until, false)));
     }
 }

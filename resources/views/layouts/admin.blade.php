@@ -17,13 +17,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap 5 & Icons -->
+    <!-- Bootstrap 5 & Font Awesome 4.7.0 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
     <!-- Theme & Admin Styles -->
-    <link rel="stylesheet" href="{{ asset('css/theme-colors.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme-colors.css') }}?v={{ filemtime(public_path('css/theme-colors.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-layout.css') }}?v={{ filemtime(public_path('css/admin-layout.css')) }}">
     @stack('styles')
 </head>
 <body class="admin-body">
@@ -36,19 +36,6 @@
 
     <!-- CONTENEDOR PRINCIPAL CON MENÚ LATERAL IZQUIERDO -->
     <div class="admin-wrapper">
-        <!-- Barra Superior Móvil (< 992px) -->
-        <header class="admin-mobile-topbar d-lg-none" aria-label="Navegación móvil del panel">
-            <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none" style="color: #3e2723;">
-                <img src="{{ asset('logo/logo.webp') }}" alt="Logo CCZG" width="36" height="36" class="brand-mark-mini">
-                <div>
-                    <strong class="d-block fs-6 leading-tight" style="color: #3e2723;">Zanjón de Garrapatero</strong>
-                    <small style="color: #8d6e63; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;">Gobierno Comunitario</small>
-                </div>
-            </a>
-            <button class="btn border-0 p-2" type="button" id="adminSidebarToggle" aria-label="Abrir menú lateral" style="color: #6d4c3d;">
-                <i class="bi bi-list fs-2"></i>
-            </button>
-        </header>
 
         <!-- Telón de fondo para versión móvil -->
         <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" aria-hidden="true"></div>
@@ -56,34 +43,44 @@
         <!-- MENÚ LATERAL IZQUIERDO (SIDEBAR ADMINISTRATIVO ESCALABLE) -->
         <aside class="admin-sidebar" id="adminSidebar" aria-label="Menú lateral de administración">
             <!-- Encabezado del Menú con Logo Institucional -->
-            <div class="admin-sidebar-header">
-                <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand">
+            <div class="admin-sidebar-header d-flex align-items-center justify-content-between gap-2">
+                <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand min-w-0">
                     <img src="{{ asset('logo/logo.webp') }}" alt="Logo del Consejo Comunitario" width="46" height="46">
-                    <div>
-                        <h1 class="admin-sidebar-brand-title">Zanjón de Garrapatero</h1>
+                    <div class="min-w-0">
+                        <div class="admin-sidebar-brand-title text-truncate">Zanjón de Garrapatero</div>
                         <span class="admin-sidebar-brand-sub">Panel de Gobierno</span>
                     </div>
                 </a>
+                <button type="button" class="btn btn-sm btn-admin-outline d-lg-none flex-shrink-0 px-2 py-1" id="adminSidebarClose" aria-label="Cerrar menú lateral">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
             </div>
 
             <!-- Ficha del Usuario Autenticado en el Menú -->
             @auth
+            @php
+                $authRoleIcon = match(Auth::user()->role->value) {
+                    'super_admin' => 'fa-shield',
+                    'admin' => 'fa-bar-chart',
+                    default => 'fa-user-circle-o',
+                };
+            @endphp
             <div class="admin-sidebar-profile">
                 <div class="d-flex align-items-center gap-3">
                     <div class="admin-sidebar-avatar">
-                        <i class="bi bi-person-fill"></i>
+                        <i class="fa fa-user" aria-hidden="true"></i>
                     </div>
                     <div class="overflow-hidden">
                         <div class="admin-sidebar-user-name text-truncate">{{ Auth::user()->name }}</div>
                         <div class="admin-sidebar-user-vereda text-truncate">
-                            <i class="bi bi-geo-alt-fill text-warning me-1"></i>{{ Auth::user()->vereda ?? 'Zanjón de Garrapatero' }}
+                            <i class="fa fa-map-marker text-warning me-1" aria-hidden="true"></i>{{ Auth::user()->vereda ?? 'Zanjón de Garrapatero' }}
                         </div>
                     </div>
                 </div>
 
                 <div class="admin-sidebar-role-badge-row">
                     <span class="badge-role {{ Auth::user()->role->badgeClass() }}" style="font-size: 0.72rem; padding: 4px 10px;">
-                        <i class="bi {{ Auth::user()->role->icon() }}"></i> {{ Auth::user()->role->label() }}
+                        <i class="fa {{ $authRoleIcon }}" aria-hidden="true"></i> {{ Auth::user()->role->label() }}
                     </span>
                 </div>
             </div>
@@ -96,7 +93,7 @@
                 <ul class="admin-nav-list">
                     <li>
                         <a href="{{ route('admin.dashboard') }}" class="admin-nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                            <i class="bi bi-grid-1x2-fill"></i>
+                            <i class="fa fa-th-large" aria-hidden="true"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
@@ -107,84 +104,102 @@
                 <ul class="admin-nav-list">
                     <li>
                         <a href="{{ route('admin.surveys.index') }}" class="admin-nav-item {{ request()->routeIs('admin.surveys.index') || request()->routeIs('admin.surveys.show') || request()->routeIs('admin.surveys.respond') || request()->routeIs('admin.surveys.responses') ? 'active' : '' }}">
-                            <i class="bi bi-clipboard2-check"></i>
+                            <i class="fa fa-check-square-o" aria-hidden="true"></i>
                             <span>Censo comunitario</span>
                         </a>
                     </li>
                     @if(Auth::user()->role->canManageSurveys())
                         <li>
                             <a href="{{ route('admin.surveys.create') }}" class="admin-nav-item {{ request()->routeIs('admin.surveys.create') ? 'active' : '' }}">
-                                <i class="bi bi-plus-circle"></i>
+                                <i class="fa fa-plus-circle" aria-hidden="true"></i>
                                 <span>Crear Encuesta</span>
                             </a>
                         </li>
                     @endif
                 </ul>
 
-                <!-- Sección 3: CONTENIDO WEB -->
-                <div class="admin-sidebar-section-header">CONTENIDO WEB</div>
+                <!-- Sección 3: PUBLICACIONES Y CONTENIDO WEB -->
+                <div class="admin-sidebar-section-header">PUBLICACIONES DEL PORTAL</div>
                 <ul class="admin-nav-list">
                     @if(Auth::user()->role->canManageContent())
                         <li>
                             <a href="{{ route('admin.carousel.index') }}" class="admin-nav-item {{ request()->routeIs('admin.carousel.*') ? 'active' : '' }}">
-                                <i class="bi bi-sliders"></i>
+                                <i class="fa fa-sliders" aria-hidden="true"></i>
                                 <span>Carrusel Principal</span>
                             </a>
                         </li>
                         <li>
+                            <a href="{{ route('admin.media.index', ['type' => 'video']) }}" class="admin-nav-item {{ request()->routeIs('admin.media.*') && request()->query('type') === 'video' ? 'active' : '' }}">
+                                <i class="fa fa-video-camera" aria-hidden="true"></i>
+                                <span>Videos Comunitarios</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.media.index', ['type' => 'image']) }}" class="admin-nav-item {{ request()->routeIs('admin.media.*') && request()->query('type') === 'image' ? 'active' : '' }}">
+                                <i class="fa fa-picture-o" aria-hidden="true"></i>
+                                <span>Galería Fotográfica</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ route('admin.publications.index') }}" class="admin-nav-item {{ request()->routeIs('admin.publications.*') ? 'active' : '' }}">
-                                <i class="bi bi-newspaper"></i>
-                                <span>Noticias y Actualidad</span>
+                                <i class="fa fa-newspaper-o" aria-hidden="true"></i>
+                                <span>Comunidad Informada</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.publication-categories.index') }}" class="admin-nav-item {{ request()->routeIs('admin.publication-categories.*') ? 'active' : '' }}">
+                                <i class="fa fa-tags" aria-hidden="true"></i>
+                                <span>Categorías Comunidad</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.activities.index') }}" class="admin-nav-item {{ request()->routeIs('admin.activities.*') ? 'active' : '' }}">
-                                <i class="bi bi-calendar3"></i>
+                                <i class="fa fa-calendar" aria-hidden="true"></i>
                                 <span>Agenda y Actividades</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('admin.media.index') }}" class="admin-nav-item {{ request()->routeIs('admin.media.*') ? 'active' : '' }}">
-                                <i class="bi bi-collection-play"></i>
-                                <span>Galería y Videos</span>
-                            </a>
-                        </li>
-                        <li>
                             <a href="{{ route('admin.territories.index') }}" class="admin-nav-item {{ request()->routeIs('admin.territories.*') ? 'active' : '' }}">
-                                <i class="bi bi-geo-alt"></i>
+                                <i class="fa fa-map-marker" aria-hidden="true"></i>
                                 <span>Veredas y Territorio</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.board.index') }}" class="admin-nav-item {{ request()->routeIs('admin.board.*') ? 'active' : '' }}">
-                                <i class="bi bi-diagram-3"></i>
-                                <span>Autoridades (Nosotros)</span>
+                                <i class="fa fa-sitemap" aria-hidden="true"></i>
+                                <span>Organigrama y Autoridades</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.pillars.index') }}" class="admin-nav-item {{ request()->routeIs('admin.pillars.*') ? 'active' : '' }}">
+                                <i class="fa fa-th-large" aria-hidden="true"></i>
+                                <span>¿Cómo nos organizamos?</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.documents.index') }}" class="admin-nav-item {{ request()->routeIs('admin.documents.*') ? 'active' : '' }}">
-                                <i class="bi bi-file-earmark-arrow-up"></i>
+                                <i class="fa fa-upload" aria-hidden="true"></i>
                                 <span>Documentos y Archivo</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.messages.index') }}" class="admin-nav-item {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}">
-                                <i class="bi bi-inbox-fill"></i>
+                                <i class="fa fa-inbox" aria-hidden="true"></i>
                                 <span>Buzón de Contactos</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.emails.index') }}" class="admin-nav-item {{ request()->routeIs('admin.emails.*') ? 'active' : '' }}">
-                                <i class="bi bi-envelope-paper-fill"></i>
+                                <i class="fa fa-envelope-open" aria-hidden="true"></i>
                                 <span>Centro de Correos</span>
                             </a>
                         </li>
                     @else
                         <li>
                             <span class="admin-nav-item disabled" title="Requiere rol de Administrador o Super Administrador">
-                                <i class="bi bi-lock-fill"></i>
+                                <i class="fa fa-lock" aria-hidden="true"></i>
                                 <span>Contenidos y Portal</span>
-                                <i class="bi bi-shield-lock ms-auto small text-warning"></i>
+                                <i class="fa fa-lock ms-auto small text-warning" aria-hidden="true"></i>
                             </span>
                         </li>
                     @endif
@@ -196,21 +211,21 @@
                     @if(Auth::user()->isSuperAdmin())
                         <li>
                             <a href="{{ route('admin.users.index') }}" class="admin-nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                                <i class="bi bi-people-fill"></i>
+                                <i class="fa fa-users" aria-hidden="true"></i>
                                 <span>Comuneros y Roles</span>
                                 <span class="badge bg-warning text-dark ms-auto" style="font-size: 0.65rem;">Super Admin</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.audit.index') }}" class="admin-nav-item {{ request()->routeIs('admin.audit.index') ? 'active' : '' }}">
-                                <i class="bi bi-clock-history"></i>
+                                <i class="fa fa-history" aria-hidden="true"></i>
                                 <span>Trazabilidad de Cambios</span>
                                 <span class="badge bg-info text-dark ms-auto" style="font-size: 0.65rem;">Auditoría</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.audit.logins') }}" class="admin-nav-item {{ request()->routeIs('admin.audit.logins') ? 'active' : '' }}">
-                                <i class="bi bi-fingerprint"></i>
+                                <i class="fa fa-key" aria-hidden="true"></i>
                                 <span>Inicios de Sesión (IPs)</span>
                                 <span class="badge bg-secondary ms-auto" style="font-size: 0.65rem;">Acceso</span>
                             </a>
@@ -218,16 +233,16 @@
                     @else
                         <li>
                             <span class="admin-nav-item disabled" title="Módulo exclusivo para Super Administrador">
-                                <i class="bi bi-lock-fill"></i>
+                                <i class="fa fa-lock" aria-hidden="true"></i>
                                 <span>Comuneros y Roles</span>
-                                <i class="bi bi-shield-lock ms-auto small text-warning"></i>
+                                <i class="fa fa-lock ms-auto small text-warning" aria-hidden="true"></i>
                             </span>
                         </li>
                         <li>
                             <span class="admin-nav-item disabled" title="Auditoría exclusiva para Super Administrador">
-                                <i class="bi bi-lock-fill"></i>
+                                <i class="fa fa-lock" aria-hidden="true"></i>
                                 <span>Auditoría y Sesiones</span>
-                                <i class="bi bi-shield-lock ms-auto small text-warning"></i>
+                                <i class="fa fa-lock ms-auto small text-warning" aria-hidden="true"></i>
                             </span>
                         </li>
                     @endif
@@ -237,10 +252,10 @@
                 <div class="admin-sidebar-section-header">Portal Web</div>
                 <ul class="admin-nav-list">
                     <li>
-                        <a href="{{ route('index') }}" target="_blank" class="admin-nav-item">
-                            <i class="bi bi-globe2"></i>
+                        <a href="{{ route('index') }}" target="_blank" rel="noopener noreferrer" class="admin-nav-item">
+                            <i class="fa fa-globe" aria-hidden="true"></i>
                             <span>Ver Portal Público</span>
-                            <i class="bi bi-box-arrow-up-right ms-auto small text-muted"></i>
+                            <i class="fa fa-external-link ms-auto small text-muted" aria-hidden="true"></i>
                         </a>
                     </li>
                 </ul>
@@ -252,7 +267,7 @@
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="admin-sidebar-logout-btn">
-                        <i class="bi bi-box-arrow-right"></i>
+                        <i class="fa fa-sign-out" aria-hidden="true"></i>
                         <span>Cerrar Sesión</span>
                     </button>
                 </form>
@@ -265,17 +280,20 @@
 
         <!-- ÁREA PRINCIPAL DE CONTENIDO (A LA DERECHA DEL MENÚ) -->
         <div class="admin-main">
-            <!-- Barra Superior del Contenido -->
+            <!-- Barra Superior Única del Contenido -->
             <header class="admin-content-topbar">
                 <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" id="adminSidebarToggle2" aria-label="Abrir menú">
-                            <i class="bi bi-list fs-5"></i>
+                    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+                        <button type="button" class="btn btn-sm btn-admin-outline d-lg-none flex-shrink-0 px-2 py-1" id="adminSidebarToggle" aria-label="Abrir menú lateral" aria-controls="adminSidebar" aria-expanded="false">
+                            <i class="fa fa-bars fa-lg" aria-hidden="true"></i>
                         </button>
-                        <div class="admin-breadcrumbs">
-                            <span class="text-muted small">Panel de Gobierno</span>
-                            <span class="text-muted small">/</span>
-                            <span class="fw-bold text-dark small">@yield('title', 'Inicio')</span>
+                        <a href="{{ route('admin.dashboard') }}" class="d-inline-flex d-lg-none align-items-center flex-shrink-0 text-decoration-none" aria-label="Ir al inicio del panel">
+                            <img src="{{ asset('logo/logo.webp') }}" alt="Logo CCZG" width="30" height="30" class="brand-mark-mini">
+                        </a>
+                        <div class="admin-breadcrumbs min-w-0">
+                            <span class="text-muted small d-none d-sm-inline">Panel de Gobierno</span>
+                            <span class="text-muted small d-none d-sm-inline">/</span>
+                            <span class="fw-bold text-dark small text-truncate">@yield('title', 'Inicio')</span>
                         </div>
                     </div>
 
@@ -283,13 +301,13 @@
                     <div class="d-flex align-items-center gap-2">
                         @if(Auth::user()->role->canManageContent())
                             <div class="dropdown">
-                                <button class="btn btn-sm btn-admin-outline position-relative d-inline-flex align-items-center gap-1 py-1 px-2" type="button" id="adminNotifDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Notificaciones de solicitudes y correos">
-                                    <i class="bi bi-bell-fill"></i>
+                                <button class="btn btn-sm btn-admin-outline position-relative d-inline-flex align-items-center gap-1 py-1 px-2" type="button" id="adminNotifDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificaciones de solicitudes y correos" title="Notificaciones de solicitudes y correos">
+                                    <i class="fa fa-bell" aria-hidden="true"></i>
                                     <span id="adminNotifBadge" class="badge rounded-pill bg-danger d-none" style="font-size: 0.65rem;">0</span>
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-0" aria-labelledby="adminNotifDropdown" style="width: 340px; max-width: 90vw;">
                                     <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="background: #faf7f5;">
-                                        <strong class="small text-dark"><i class="bi bi-bell me-1 text-warning"></i> Solicitudes y Correos</strong>
+                                        <strong class="small text-dark"><i class="fa fa-bell-o me-1 text-warning" aria-hidden="true"></i> Solicitudes y Correos</strong>
                                         <a href="{{ route('admin.messages.index') }}" class="small text-decoration-none fw-semibold" style="color: #6d4c3d;">Ver todos</a>
                                     </div>
                                     <div id="adminNotifList" class="p-2" style="max-height: 300px; overflow-y: auto;">
@@ -300,11 +318,11 @@
                         @endif
 
                         <span class="badge-role {{ Auth::user()->role->badgeClass() }} d-none d-sm-inline-flex" style="font-size: 0.74rem; padding: 4px 12px;">
-                            <i class="bi {{ Auth::user()->role->icon() }}"></i> {{ Auth::user()->role->label() }}
+                            <i class="fa {{ $authRoleIcon }}" aria-hidden="true"></i> {{ Auth::user()->role->label() }}
                         </span>
 
-                        <a href="{{ route('index') }}" class="btn btn-sm btn-admin-outline py-1 px-3 d-none d-md-inline-flex align-items-center gap-1" target="_blank" style="font-size: 0.78rem;">
-                            <i class="bi bi-globe"></i> Portal Público
+                        <a href="{{ route('index') }}" class="btn btn-sm btn-admin-outline py-1 px-3 d-none d-md-inline-flex align-items-center gap-1" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem;">
+                            <i class="fa fa-globe" aria-hidden="true"></i> Portal Público
                         </a>
                     </div>
                     @endauth
@@ -316,7 +334,7 @@
                 <!-- Notificaciones de Sesión -->
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
-                        <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                        <i class="fa fa-check-circle fs-5 text-success" aria-hidden="true"></i>
                         <div>{{ session('success') }}</div>
                         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -324,7 +342,7 @@
 
                 @if(session('error'))
                     <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                        <i class="fa fa-exclamation-triangle fs-5 text-danger" aria-hidden="true"></i>
                         <div>{{ session('error') }}</div>
                         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -332,7 +350,7 @@
 
                 @if(session('info'))
                     <div class="alert alert-info alert-dismissible fade show rounded-4 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
-                        <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+                        <i class="fa fa-info-circle fs-5 text-primary" aria-hidden="true"></i>
                         <div>{{ session('info') }}</div>
                         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -357,29 +375,42 @@
     </div>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 
     <!-- Script de Control del Menú Lateral en Móviles -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const sidebar = document.getElementById('adminSidebar');
             const backdrop = document.getElementById('adminSidebarBackdrop');
-            const toggle1 = document.getElementById('adminSidebarToggle');
-            const toggle2 = document.getElementById('adminSidebarToggle2');
+            const toggleBtn = document.getElementById('adminSidebarToggle');
+            const closeBtn = document.getElementById('adminSidebarClose');
 
             const openSidebar = () => {
                 sidebar?.classList.add('show');
                 backdrop?.classList.add('show');
+                toggleBtn?.setAttribute('aria-expanded', 'true');
             };
 
             const closeSidebar = () => {
                 sidebar?.classList.remove('show');
                 backdrop?.classList.remove('show');
+                toggleBtn?.setAttribute('aria-expanded', 'false');
             };
 
-            toggle1?.addEventListener('click', openSidebar);
-            toggle2?.addEventListener('click', openSidebar);
+            toggleBtn?.addEventListener('click', () => {
+                if (sidebar?.classList.contains('show')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
+            closeBtn?.addEventListener('click', closeSidebar);
             backdrop?.addEventListener('click', closeSidebar);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sidebar?.classList.contains('show')) {
+                    closeSidebar();
+                }
+            });
 
             // Cerrar menú al hacer clic en un enlace en pantallas móviles
             document.querySelectorAll('.admin-nav-item').forEach(link => {
@@ -392,6 +423,9 @@
 
             // Efecto de Gota en el Agua al posicionarse (mouseenter) o dar clic (click)
             const spawnWaterDrop = (el, e) => {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
                 const rect = el.getBoundingClientRect();
                 const size = Math.max(rect.width, rect.height) * 0.65;
                 const ripple = document.createElement('span');
@@ -434,17 +468,45 @@
                         }
 
                         if (!data.notifications || data.notifications.length === 0) {
-                            list.innerHTML = '<div class="text-center text-muted small py-3">No hay solicitudes pendientes.</div>';
+                            const emptyDiv = document.createElement('div');
+                            emptyDiv.className = 'text-center text-muted small py-3';
+                            emptyDiv.textContent = 'No hay solicitudes pendientes.';
+                            list.replaceChildren(emptyDiv);
                         } else {
-                            list.innerHTML = data.notifications.map(item => `
-                                <a href="${item.url}" class="d-block p-2 rounded-3 text-decoration-none border-bottom mb-1" style="transition: background 0.2s;" onmouseover="this.style.background='#faf7f5'" onmouseout="this.style.background='transparent'">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <strong class="small text-dark">${item.name}</strong>
-                                        <span class="badge bg-light text-secondary border" style="font-size: 0.65rem;">${item.time_ago}</span>
-                                    </div>
-                                    <div class="small text-muted text-truncate">${item.preview}</div>
-                                </a>
-                            `).join('');
+                            const fragment = document.createDocumentFragment();
+                            data.notifications.forEach(item => {
+                                const anchor = document.createElement('a');
+                                const rawUrl = typeof item.url === 'string' ? item.url : '#';
+                                anchor.href = /^(https?:\/\/|\/)/i.test(rawUrl) ? rawUrl : '#';
+                                anchor.className = 'd-block p-2 rounded-3 text-decoration-none border-bottom mb-1';
+                                anchor.style.transition = 'background 0.2s';
+                                anchor.addEventListener('mouseenter', () => { anchor.style.background = '#faf7f5'; });
+                                anchor.addEventListener('mouseleave', () => { anchor.style.background = 'transparent'; });
+
+                                const headerRow = document.createElement('div');
+                                headerRow.className = 'd-flex justify-content-between align-items-center';
+
+                                const nameEl = document.createElement('strong');
+                                nameEl.className = 'small text-dark';
+                                nameEl.textContent = item.name ?? '';
+
+                                const timeEl = document.createElement('span');
+                                timeEl.className = 'badge bg-light text-secondary border';
+                                timeEl.style.fontSize = '0.65rem';
+                                timeEl.textContent = item.time_ago ?? '';
+
+                                headerRow.appendChild(nameEl);
+                                headerRow.appendChild(timeEl);
+
+                                const previewEl = document.createElement('div');
+                                previewEl.className = 'small text-muted text-truncate';
+                                previewEl.textContent = item.preview ?? '';
+
+                                anchor.appendChild(headerRow);
+                                anchor.appendChild(previewEl);
+                                fragment.appendChild(anchor);
+                            });
+                            list.replaceChildren(fragment);
                         }
 
                         const latestId = Number(data.latest_id || 0);

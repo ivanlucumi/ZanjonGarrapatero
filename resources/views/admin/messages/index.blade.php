@@ -7,7 +7,7 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.72rem; padding: 3px 10px;">
-                <i class="bi bi-inbox-fill"></i> Atención a la Comunidad
+                <i class="fa fa-inbox" aria-hidden="true"></i> Atención a la Comunidad
             </span>
             <span class="text-muted small">&bull; Mensajes del Formulario de Contacto y Solicitudes</span>
         </div>
@@ -19,7 +19,7 @@
     @if($unreadCount > 0)
         <div>
             <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-3 py-2 fs-6 rounded-pill">
-                <i class="bi bi-bell-fill me-1"></i> {{ $unreadCount }} mensajes pendientes de atención
+                <i class="fa fa-bell me-1" aria-hidden="true"></i> {{ $unreadCount }} mensajes pendientes de atención
             </span>
         </div>
     @endif
@@ -31,7 +31,7 @@
         <form method="GET" action="{{ route('admin.messages.index') }}" class="row g-2 align-items-center">
             <div class="col-12 col-md-6">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Buscar por nombre, correo, vereda o contenido..." value="{{ $search }}">
                 </div>
             </div>
@@ -59,11 +59,11 @@
 <div class="admin-card">
     <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h3 class="admin-card-title mb-0">
-            <i class="bi bi-envelope-paper-fill text-primary"></i>
+            <i class="fa fa-envelope-open text-primary" aria-hidden="true"></i>
             Mensajes Recibidos ({{ $messages->total() }})
         </h3>
         <span class="text-muted small">
-            <i class="bi bi-shield-check text-success me-1"></i>Trazabilidad de respuestas y archivo SoftDelete
+            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i>Trazabilidad de respuestas y archivo SoftDelete
         </span>
     </div>
     <div class="admin-card-body p-0">
@@ -86,12 +86,12 @@
                                 <div class="fw-bold text-dark">{{ $msg->name }}</div>
                                 <div class="small text-muted">{{ $msg->email }}</div>
                                 @if($msg->phone)
-                                    <div class="small text-secondary"><i class="bi bi-telephone me-1"></i>{{ $msg->phone }}</div>
+                                    <div class="small text-secondary"><i class="fa fa-phone me-1" aria-hidden="true"></i>{{ $msg->phone }}</div>
                                 @endif
                             </td>
                             <td>
                                 <span class="badge bg-light text-dark border">
-                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ $msg->territory }}
+                                    <i class="fa fa-map-marker text-danger me-1" aria-hidden="true"></i>{{ $msg->territory }}
                                 </span>
                             </td>
                             <td>
@@ -100,7 +100,7 @@
                                 </div>
                                 @if($msg->admin_notes)
                                     <div class="small text-success mt-1">
-                                        <i class="bi bi-chat-left-text me-1"></i>Nota interna: {{ Str::limit($msg->admin_notes, 60) }}
+                                        <i class="fa fa-comment-o me-1" aria-hidden="true"></i>Nota interna: {{ Str::limit($msg->admin_notes, 60) }}
                                     </div>
                                 @endif
                             </td>
@@ -110,7 +110,7 @@
                                 @endphp
                                 @if($msg->trashed())
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-archive-fill me-1"></i>En Papelera
+                                        <i class="fa fa-archive me-1" aria-hidden="true"></i>En Papelera
                                     </span>
                                 @else
                                     <span class="badge border {{ $st['class'] }}" style="font-size: 0.72rem;">
@@ -126,7 +126,7 @@
                                 <div class="d-inline-flex gap-1 align-items-center">
                                     <!-- Ver / Atender -->
                                     <a href="{{ route('admin.messages.show', $msg->id) }}" class="btn btn-sm btn-outline-primary" title="Ver detalle y responder">
-                                        <i class="bi bi-eye"></i> Atender
+                                        <i class="fa fa-eye" aria-hidden="true"></i> Atender
                                     </a>
 
                                     @if(!$msg->trashed())
@@ -134,8 +134,8 @@
                                         <form action="{{ route('admin.messages.destroy', $msg) }}" method="POST" class="d-inline js-confirm-delete" data-confirm-title="¿Archivar mensaje?" data-confirm-text="El mensaje de '{{ $msg->name }}' pasará al archivo histórico mediante SoftDelete.">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Archivar mensaje">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Archivar mensaje" aria-label="Archivar mensaje">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     @else
@@ -143,8 +143,8 @@
                                         <form action="{{ route('admin.messages.restore', $msg->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-sm btn-success" title="Restaurar al buzón">
-                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            <button type="submit" class="btn btn-sm btn-success" title="Restaurar al buzón" aria-label="Restaurar al buzón">
+                                                <i class="fa fa-undo" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     @endif
@@ -154,7 +154,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-5 text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                <i class="fa fa-inbox fs-1 d-block mb-2" aria-hidden="true"></i>
                                 No se encontraron mensajes en el buzón con los filtros aplicados.
                             </td>
                         </tr>

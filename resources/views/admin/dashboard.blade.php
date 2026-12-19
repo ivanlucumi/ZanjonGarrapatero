@@ -13,7 +13,7 @@
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge-role badge-role-superadmin">
-                        <i class="bi bi-shield-shaded"></i> Super Administrador
+                        <i class="fa fa-shield" aria-hidden="true"></i> Super Administrador
                     </span>
                     <span class="text-white-50 small">&bull; Nivel Máximo de Seguridad & Gobernanza</span>
                 </div>
@@ -24,10 +24,10 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <a href="{{ route('admin.users.index') }}" class="btn btn-outline-light rounded-pill px-3 py-2 small fw-semibold">
-                    <i class="bi bi-people-fill me-1"></i> Gestionar Usuarios
+                    <i class="fa fa-users me-1" aria-hidden="true"></i> Gestionar Usuarios
                 </a>
                 <a href="{{ route('admin.surveys.create') }}" class="btn-admin-gold">
-                    <i class="bi bi-plus-circle-fill"></i> Crear Encuesta
+                    <i class="fa fa-plus-circle" aria-hidden="true"></i> Crear Encuesta
                 </a>
             </div>
         </div>
@@ -38,7 +38,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-primary">
-                    <i class="bi bi-people-fill"></i>
+                    <i class="fa fa-users" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Comuneros Registrados</div>
@@ -53,7 +53,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-gold">
-                    <i class="bi bi-clipboard2-data-fill"></i>
+                    <i class="fa fa-bar-chart" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Total de Encuestas</div>
@@ -68,7 +68,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-success">
-                    <i class="bi bi-chat-left-quote-fill"></i>
+                    <i class="fa fa-quote-left" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Respuestas de Censo</div>
@@ -83,7 +83,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-primary">
-                    <i class="bi bi-geo-alt-fill"></i>
+                    <i class="fa fa-map-marker" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Veredas Vinculadas</div>
@@ -108,7 +108,7 @@
             <div class="admin-card h-100">
                 <div class="admin-card-header">
                     <h3 class="admin-card-title">
-                        <i class="bi bi-clock-history text-warning"></i>
+                        <i class="fa fa-history text-warning" aria-hidden="true"></i>
                         Últimas Respuestas de Censo Recibidas
                     </h3>
                     <a href="{{ route('admin.surveys.index') }}" class="btn btn-sm btn-admin-outline py-1 px-3">
@@ -118,7 +118,7 @@
                 <div class="admin-card-body p-0">
                     @if($recentResponses->isEmpty())
                         <div class="p-4 text-center text-muted">
-                            <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                            <i class="fa fa-inbox fs-2 d-block mb-2 text-secondary" aria-hidden="true"></i>
                             Aún no se registran respuestas en las encuestas activas.
                         </div>
                     @else
@@ -163,7 +163,7 @@
             <div class="admin-card h-100">
                 <div class="admin-card-header">
                     <h3 class="admin-card-title">
-                        <i class="bi bi-people-fill text-primary"></i>
+                        <i class="fa fa-users text-primary" aria-hidden="true"></i>
                         Comuneros Registrados Recientemente
                     </h3>
                     <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-admin-outline py-1 px-3">
@@ -188,7 +188,7 @@
                     </ul>
                     <div class="text-end">
                         <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-admin-gold w-100 justify-content-center">
-                            <i class="bi bi-shield-lock-fill"></i> Ir al Módulo de Asignación de Roles
+                            <i class="fa fa-lock" aria-hidden="true"></i> Ir al Módulo de Asignación de Roles
                         </a>
                     </div>
                 </div>
@@ -203,7 +203,7 @@
             <div class="admin-card h-100">
                 <div class="admin-card-header d-flex justify-content-between align-items-center">
                     <h3 class="admin-card-title mb-0">
-                        <i class="bi bi-window-stack text-primary"></i>
+                        <i class="fa fa-window-restore text-primary" aria-hidden="true"></i>
                         Gestión Web & Contenidos (CMS)
                     </h3>
                     <span class="text-muted small">Estado del portal público</span>
@@ -211,19 +211,19 @@
                 <div class="admin-card-body">
                     <div class="row g-3 mb-3">
                         <div class="col-4 text-center p-3 rounded-4 admin-glass-stat">
-                            <i class="bi bi-newspaper fs-3 text-primary d-block mb-1"></i>
+                            <i class="fa fa-newspaper-o fs-3 text-primary d-block mb-1" aria-hidden="true"></i>
                             <div class="fw-bold fs-4 text-dark">{{ $totalPublications }}</div>
                             <small class="text-muted d-block">Noticias</small>
                             <a href="{{ route('admin.publications.index') }}" class="btn btn-sm btn-link p-0 mt-1">Gestionar</a>
                         </div>
                         <div class="col-4 text-center p-3 rounded-4 admin-glass-stat">
-                            <i class="bi bi-calendar3 fs-3 text-warning d-block mb-1"></i>
+                            <i class="fa fa-calendar fs-3 text-warning d-block mb-1" aria-hidden="true"></i>
                             <div class="fw-bold fs-4 text-dark">{{ $totalActivities }}</div>
                             <small class="text-muted d-block">Actividades</small>
                             <a href="{{ route('admin.activities.index') }}" class="btn btn-sm btn-link p-0 mt-1">Gestionar</a>
                         </div>
                         <div class="col-4 text-center p-3 rounded-4 admin-glass-stat">
-                            <i class="bi bi-collection-play fs-3 text-success d-block mb-1"></i>
+                            <i class="fa fa-play-circle-o fs-3 text-success d-block mb-1" aria-hidden="true"></i>
                             <div class="fw-bold fs-4 text-dark">{{ $totalMedia }}</div>
                             <small class="text-muted d-block">Multimedia</small>
                             <a href="{{ route('admin.media.index') }}" class="btn btn-sm btn-link p-0 mt-1">Gestionar</a>
@@ -231,10 +231,10 @@
                     </div>
                     <div class="d-flex gap-2">
                         <a href="{{ route('admin.publications.create') }}" class="btn btn-sm btn-admin-primary flex-grow-1 text-center">
-                            <i class="bi bi-plus-circle me-1"></i> Redactar Noticia
+                            <i class="fa fa-plus-circle me-1" aria-hidden="true"></i> Redactar Noticia
                         </a>
                         <a href="{{ route('admin.activities.create') }}" class="btn btn-sm btn-admin-gold flex-grow-1 text-center">
-                            <i class="bi bi-calendar-plus me-1"></i> Programar Evento
+                            <i class="fa fa-calendar-plus-o me-1" aria-hidden="true"></i> Programar Evento
                         </a>
                     </div>
                 </div>
@@ -246,7 +246,7 @@
             <div class="admin-card h-100">
                 <div class="admin-card-header d-flex justify-content-between align-items-center">
                     <h3 class="admin-card-title mb-0">
-                        <i class="bi bi-clock-history text-danger"></i>
+                        <i class="fa fa-history text-danger" aria-hidden="true"></i>
                         Últimos Registros de Auditoría
                     </h3>
                     <a href="{{ route('admin.audit.index') }}" class="btn btn-sm btn-admin-outline py-1 px-3">
@@ -283,7 +283,7 @@
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge-role badge-role-admin">
-                        <i class="bi bi-clipboard2-data"></i> Administrador de Encuestas
+                        <i class="fa fa-bar-chart" aria-hidden="true"></i> Administrador de Encuestas
                     </span>
                     <span class="text-white-50 small">&bull; Levantamiento Territorial y Censo</span>
                 </div>
@@ -294,7 +294,7 @@
             </div>
             <div>
                 <a href="{{ route('admin.surveys.create') }}" class="btn-admin-gold">
-                    <i class="bi bi-plus-circle-fill"></i> Nueva Encuesta
+                    <i class="fa fa-plus-circle" aria-hidden="true"></i> Nueva Encuesta
                 </a>
             </div>
         </div>
@@ -305,7 +305,7 @@
         <div class="col-12 col-sm-4">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-primary">
-                    <i class="bi bi-folder2-open"></i>
+                    <i class="fa fa-folder-open-o" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Total de Encuestas</div>
@@ -318,7 +318,7 @@
         <div class="col-12 col-sm-4">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-gold">
-                    <i class="bi bi-activity"></i>
+                    <i class="fa fa-line-chart" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Encuestas Activas</div>
@@ -331,7 +331,7 @@
         <div class="col-12 col-sm-4">
             <div class="kpi-card">
                 <div class="kpi-icon kpi-icon-success">
-                    <i class="bi bi-check2-all"></i>
+                    <i class="fa fa-check-square-o" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="kpi-label">Respuestas Totales</div>
@@ -351,17 +351,17 @@
     <div class="admin-card mb-4">
         <div class="admin-card-header">
             <h3 class="admin-card-title">
-                <i class="bi bi-list-check text-primary"></i>
+                <i class="fa fa-list-alt text-primary" aria-hidden="true"></i>
                 Encuestas Comunitarias y Censos en Marcha
             </h3>
             <a href="{{ route('admin.surveys.create') }}" class="btn btn-sm btn-admin-gold py-1 px-3">
-                <i class="bi bi-plus-lg"></i> Crear Encuesta
+                <i class="fa fa-plus" aria-hidden="true"></i> Crear Encuesta
             </a>
         </div>
         <div class="admin-card-body p-0">
             @if($activeSurveys->isEmpty())
                 <div class="p-5 text-center text-muted">
-                    <i class="bi bi-clipboard-x fs-1 d-block mb-2 text-secondary"></i>
+                    <i class="fa fa-times-circle-o fs-1 d-block mb-2 text-secondary" aria-hidden="true"></i>
                     No hay encuestas creadas en este momento. ¡Comienza creando la primera!
                 </div>
             @else
@@ -403,7 +403,7 @@
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
                                             <a href="{{ route('admin.surveys.responses', $survey) }}" class="btn btn-outline-primary" title="Ver Respuestas Recibidas">
-                                                <i class="bi bi-eye"></i> Respuestas
+                                                <i class="fa fa-eye" aria-hidden="true"></i> Respuestas
                                             </a>
                                             <form action="{{ route('admin.surveys.toggle-status', $survey) }}" method="POST" class="d-inline">
                                                 @csrf
@@ -427,7 +427,7 @@
     <div class="admin-card mb-4">
         <div class="admin-card-header d-flex justify-content-between align-items-center">
             <h3 class="admin-card-title mb-0">
-                <i class="bi bi-window-stack text-primary"></i>
+                <i class="fa fa-window-restore text-primary" aria-hidden="true"></i>
                 Gestión de Publicaciones y Actividades del Portal
             </h3>
             <span class="text-muted small">Contenidos Públicos</span>
@@ -435,19 +435,19 @@
         <div class="admin-card-body">
             <div class="row g-3">
                 <div class="col-12 col-md-4 text-center p-3 rounded-4 admin-glass-stat">
-                    <i class="bi bi-newspaper fs-3 text-primary d-block mb-1"></i>
+                    <i class="fa fa-newspaper-o fs-3 text-primary d-block mb-1" aria-hidden="true"></i>
                     <div class="fw-bold fs-4 text-dark">{{ $totalPublications }}</div>
                     <small class="text-muted d-block">Noticias Registradas</small>
                     <a href="{{ route('admin.publications.index') }}" class="btn btn-sm btn-link p-0 mt-1">Administrar Noticias</a>
                 </div>
                 <div class="col-12 col-md-4 text-center p-3 rounded-4 admin-glass-stat">
-                    <i class="bi bi-calendar3 fs-3 text-warning d-block mb-1"></i>
+                    <i class="fa fa-calendar fs-3 text-warning d-block mb-1" aria-hidden="true"></i>
                     <div class="fw-bold fs-4 text-dark">{{ $totalActivities }}</div>
                     <small class="text-muted d-block">Actividades en Agenda</small>
                     <a href="{{ route('admin.activities.index') }}" class="btn btn-sm btn-link p-0 mt-1">Administrar Agenda</a>
                 </div>
                 <div class="col-12 col-md-4 text-center p-3 rounded-4 admin-glass-stat">
-                    <i class="bi bi-collection-play fs-3 text-success d-block mb-1"></i>
+                    <i class="fa fa-play-circle-o fs-3 text-success d-block mb-1" aria-hidden="true"></i>
                     <div class="fw-bold fs-4 text-dark">{{ $totalMedia }}</div>
                     <small class="text-muted d-block">Fotos y Videos</small>
                     <a href="{{ route('admin.media.index') }}" class="btn btn-sm btn-link p-0 mt-1">Administrar Multimedia</a>
@@ -466,7 +466,7 @@
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge-role badge-role-usuario">
-                        <i class="bi bi-person-check"></i> Comunero / Miembro del Territorio
+                        <i class="fa fa-user-circle-o" aria-hidden="true"></i> Comunero / Miembro del Territorio
                     </span>
                     <span class="text-white-50 small">&bull; Consejo Comunitario Zanjón de Garrapatero</span>
                 </div>
@@ -477,7 +477,7 @@
             </div>
             <div>
                 <a href="{{ route('admin.surveys.index') }}" class="btn-admin-gold">
-                    <i class="bi bi-pencil-square"></i> Ver Encuestas Disponibles
+                    <i class="fa fa-pencil-square-o" aria-hidden="true"></i> Ver Encuestas Disponibles
                 </a>
             </div>
         </div>
@@ -490,14 +490,14 @@
             <div class="admin-card h-100">
                 <div class="admin-card-header">
                     <h3 class="admin-card-title">
-                        <i class="bi bi-card-heading text-primary"></i>
+                        <i class="fa fa-id-card-o text-primary" aria-hidden="true"></i>
                         Ficha Territorial del Comunero
                     </h3>
                 </div>
                 <div class="admin-card-body">
                     <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
                         <div class="kpi-icon kpi-icon-primary">
-                            <i class="bi bi-person-badge-fill"></i>
+                            <i class="fa fa-id-badge" aria-hidden="true"></i>
                         </div>
                         <div>
                             <div class="fw-bold fs-5 text-dark">{{ $user->name }}</div>
@@ -532,7 +532,7 @@
                 <div class="col-12 col-sm-6">
                     <div class="kpi-card h-100">
                         <div class="kpi-icon kpi-icon-gold">
-                            <i class="bi bi-hourglass-split"></i>
+                            <i class="fa fa-hourglass-half" aria-hidden="true"></i>
                         </div>
                         <div>
                             <div class="kpi-label">Encuestas Pendientes</div>
@@ -544,7 +544,7 @@
                 <div class="col-12 col-sm-6">
                     <div class="kpi-card h-100">
                         <div class="kpi-icon kpi-icon-success">
-                            <i class="bi bi-check-circle-fill"></i>
+                            <i class="fa fa-check-circle" aria-hidden="true"></i>
                         </div>
                         <div>
                             <div class="kpi-label">Encuestas Diligenciadas</div>
@@ -558,7 +558,7 @@
             <!-- Aviso Territorial -->
             <div class="alert alert-light border shadow-sm rounded-4 mt-3 mb-0 p-3">
                 <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-info-circle-fill text-warning fs-5"></i>
+                    <i class="fa fa-info-circle text-warning fs-5" aria-hidden="true"></i>
                     <div class="small text-secondary">
                         <strong class="text-dark">Importancia del Censo Territorial:</strong> La información capturada en estas encuestas es confidencial y utilizada exclusivamente por la Junta de Gobierno del Consejo Comunitario para la formulación de proyectos productivos, planes de etnodesarrollo y defensa del territorio ancestral.
                     </div>
@@ -576,14 +576,14 @@
     <div class="admin-card mb-4">
         <div class="admin-card-header">
             <h3 class="admin-card-title">
-                <i class="bi bi-pencil-square text-warning"></i>
+                <i class="fa fa-pencil-square-o text-warning" aria-hidden="true"></i>
                 Encuestas Comunitarias Disponibles para Diligenciar
             </h3>
         </div>
         <div class="admin-card-body">
             @if($pendingSurveys->isEmpty())
                 <div class="p-4 text-center text-muted">
-                    <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+                    <i class="fa fa-check-circle-o fs-1 text-success d-block mb-2" aria-hidden="true"></i>
                     <h5 class="fw-bold text-dark">¡Estás al día!</h5>
                     <p class="small text-muted mb-0">Has respondido todas las encuestas y censos activos correspondientes a tu vereda.</p>
                 </div>
@@ -602,10 +602,10 @@
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between pt-2 border-top">
                                     <span class="small text-secondary">
-                                        <i class="bi bi-geo-alt"></i> {{ $survey->target_vereda ?? 'Todo el Territorio' }}
+                                        <i class="fa fa-map-marker" aria-hidden="true"></i> {{ $survey->target_vereda ?? 'Todo el Territorio' }}
                                     </span>
                                     <a href="{{ route('admin.surveys.respond', $survey) }}" class="btn-admin-gold py-1 px-3 small">
-                                        <i class="bi bi-pencil-fill me-1"></i> Diligenciar Ahora
+                                        <i class="fa fa-pencil me-1" aria-hidden="true"></i> Diligenciar Ahora
                                     </a>
                                 </div>
                             </div>
@@ -620,7 +620,7 @@
     <div class="admin-card">
         <div class="admin-card-header">
             <h3 class="admin-card-title">
-                <i class="bi bi-journal-check text-success"></i>
+                <i class="fa fa-book text-success" aria-hidden="true"></i>
                 Mis Encuestas Registradas
             </h3>
         </div>
@@ -654,7 +654,7 @@
                                     </td>
                                     <td>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                            <i class="bi bi-check-circle me-1"></i> Registrada en Censo
+                                            <i class="fa fa-check-circle-o me-1" aria-hidden="true"></i> Registrada en Censo
                                         </span>
                                     </td>
                                 </tr>

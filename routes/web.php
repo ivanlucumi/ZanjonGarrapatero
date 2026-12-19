@@ -10,27 +10,18 @@ use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\EmailController;
 use App\Http\Controllers\Admin\MediaItemController;
 use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\OrganizationPillarController;
+use App\Http\Controllers\Admin\PublicationCategoryController;
 use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Admin\SurveyController;
 use App\Http\Controllers\Admin\TerritoryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
-// RUTA DE LIMPIEZA
-Route::get('limpiar', function () {
-    // $php = Artisan::call('up');
-    $php = Artisan::call('optimize:clear');
-    $php6 = Artisan::call('config:cache');
-    $php1 = Artisan::call('view:clear');
-    $php2 = Artisan::call('cache:clear');
-    $php3 = Artisan::call('route:clear');
-    $php4 = Artisan::call('optimize:clear');
-
-    return Redirect::to('/');
-});
 
 /*
 |--------------------------------------------------------------------------
@@ -42,10 +33,13 @@ Route::get('limpiar', function () {
 Route::get('/', [PageController::class, 'index'])->name('index');
 Route::get('/index2', [PageController::class, 'index2'])->name('index2');
 Route::get('/nosotros', [PageController::class, 'nosotros'])->name('nosotros');
+Route::get('/encuestas/{code}', [SurveyController::class, 'showPublic'])->name('surveys.public.show');
+Route::post('/encuestas/{code}', [SurveyController::class, 'submitPublic'])->name('surveys.public.submit');
 Route::get('/territorio', [PageController::class, 'territorio'])->name('territorio');
 Route::get('/actividades', [PageController::class, 'actividades'])->name('actividades');
 Route::get('/galeria', [PageController::class, 'galeria'])->name('galeria');
 Route::get('/actualidad', [PageController::class, 'actualidad'])->name('actualidad');
+Route::get('/actualidad/{slug}', [PageController::class, 'showPublication'])->name('actualidad.show');
 Route::get('/videos', [PageController::class, 'videos'])->name('videos');
 Route::get('/documentos', [PageController::class, 'documentos'])->name('documentos');
 Route::get('/documentos/{slug}/descargar', [PageController::class, 'downloadDocument'])->name('documentos.download');
@@ -88,6 +82,14 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function ():
         Route::delete('/publications/{publication}', [PublicationController::class, 'destroy'])->name('publications.destroy');
         Route::patch('/publications/{id}/restore', [PublicationController::class, 'restore'])->name('publications.restore');
         Route::patch('/publications/{id}/toggle-visibility', [PublicationController::class, 'toggleVisibility'])->name('publications.toggle-visibility');
+
+        // Categorías de Comunidad Informada CRUD
+        Route::get('/publication-categories', [PublicationCategoryController::class, 'index'])->name('publication-categories.index');
+        Route::post('/publication-categories', [PublicationCategoryController::class, 'store'])->name('publication-categories.store');
+        Route::put('/publication-categories/{id}', [PublicationCategoryController::class, 'update'])->name('publication-categories.update');
+        Route::delete('/publication-categories/{id}', [PublicationCategoryController::class, 'destroy'])->name('publication-categories.destroy');
+        Route::patch('/publication-categories/{id}/restore', [PublicationCategoryController::class, 'restore'])->name('publication-categories.restore');
+        Route::patch('/publication-categories/{id}/toggle-visibility', [PublicationCategoryController::class, 'toggleVisibility'])->name('publication-categories.toggle-visibility');
 
         // Activities / Agenda Comunitaria CRUD
         Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
@@ -146,6 +148,16 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function ():
         Route::patch('/board/{id}/restore', [BoardMemberController::class, 'restore'])->name('board.restore');
         Route::patch('/board/{id}/toggle-visibility', [BoardMemberController::class, 'toggleVisibility'])->name('board.toggle-visibility');
 
+        // Organization Pillars / ¿Cómo nos organizamos? CRUD
+        Route::get('/pillars', [OrganizationPillarController::class, 'index'])->name('pillars.index');
+        Route::get('/pillars/create', [OrganizationPillarController::class, 'create'])->name('pillars.create');
+        Route::post('/pillars', [OrganizationPillarController::class, 'store'])->name('pillars.store');
+        Route::get('/pillars/{id}/edit', [OrganizationPillarController::class, 'edit'])->name('pillars.edit');
+        Route::put('/pillars/{id}', [OrganizationPillarController::class, 'update'])->name('pillars.update');
+        Route::delete('/pillars/{pillar}', [OrganizationPillarController::class, 'destroy'])->name('pillars.destroy');
+        Route::patch('/pillars/{id}/restore', [OrganizationPillarController::class, 'restore'])->name('pillars.restore');
+        Route::patch('/pillars/{id}/toggle-visibility', [OrganizationPillarController::class, 'toggleVisibility'])->name('pillars.toggle-visibility');
+
         // Documents / Biblioteca y Repositorio Institucional CRUD
         Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
         Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
@@ -171,6 +183,18 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function ():
     Route::middleware(['role:super_admin'])->group(function (): void {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
+        Route::post('/users/{user}/unlock', [UserController::class, 'unlock'])->name('users.unlock');
+
+        // Limpieza de cachés restringida a Super Admin (POST autenticado)
+        Route::post('/limpiar', function (): RedirectResponse {
+            Artisan::call('optimize:clear');
+            Artisan::call('view:clear');
+            Artisan::call('cache:clear');
+            Artisan::call('route:clear');
+
+            return redirect()->route('admin.dashboard')
+                ->with('success', 'Cachés de la aplicación limpiadas correctamente.');
+        })->name('limpiar');
 
         // Auditoría completa
         Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');

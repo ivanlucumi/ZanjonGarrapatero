@@ -10,7 +10,7 @@
             <h2 class="h3 fw-bold mb-0" style="color: #3e2723;">{{ $sentEmail->subject }}</h2>
         </div>
         <a href="{{ route('admin.emails.index') }}" class="btn btn-admin-outline">
-            <i class="bi bi-arrow-left me-1"></i> Volver
+            <i class="fa fa-arrow-left me-1" aria-hidden="true"></i> Volver
         </a>
     </div>
 
@@ -44,8 +44,8 @@
             <h6 class="fw-bold small text-uppercase text-muted mb-2">Archivos Adjuntos / Enlaces ({{ count($sentEmail->attachments_meta) }})</h6>
             <div class="d-flex flex-wrap gap-2 mb-4">
                 @foreach($sentEmail->attachments_meta as $att)
-                    <a href="{{ $att['url'] }}" target="_blank" class="btn btn-sm btn-admin-outline">
-                        <i class="bi {{ ($att['delivery_mode'] ?? '') === 'link' ? 'bi-link-45deg' : 'bi-paperclip' }} me-1"></i>
+                    <a href="{{ $att['url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-admin-outline">
+                        <i class="fa {{ ($att['delivery_mode'] ?? '') === 'link' ? 'fa-link' : 'fa-paperclip' }} me-1" aria-hidden="true"></i>
                         {{ $att['name'] }} ({{ $att['size_label'] }})
                         <span class="badge bg-light text-dark border ms-1">{{ ($att['delivery_mode'] ?? '') === 'link' ? 'Enlace descarga' : 'Adjunto directo' }}</span>
                     </a>

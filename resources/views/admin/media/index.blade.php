@@ -1,25 +1,52 @@
 @extends('layouts.admin')
 
-@section('title', 'Gestión Multimedia: Galería y Videos')
+@php
+    $isVideoSection = $type === 'video';
+    $isImageSection = $type === 'image';
+    $pageHeading = $isVideoSection ? 'Videos Comunitarios' : ($isImageSection ? 'Galería Fotográfica' : 'Galería Fotográfica y Videos Comunitarios');
+    $sectionBadge = $isVideoSection ? 'Videoteca Territorial' : ($isImageSection ? 'Archivo Fotográfico' : 'Archivo Audiovisual');
+    $sectionIcon = $isVideoSection ? 'fa-video-camera' : ($isImageSection ? 'fa-picture-o' : 'fa-play-circle-o');
+@endphp
+
+@section('title', $pageHeading)
 
 @section('content')
 <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.72rem; padding: 3px 10px;">
-                <i class="bi bi-collection-play"></i> Archivo Audiovisual
+                <i class="fa {{ $sectionIcon }}" aria-hidden="true"></i> {{ $sectionBadge }}
             </span>
             <span class="text-muted small">&bull; Memoria Territorial de Garrapatero</span>
         </div>
-        <h2 class="h3 fw-bold text-dark mb-1">Galería Fotográfica y Videos Comunitarios</h2>
+        <h2 class="h3 fw-bold text-dark mb-1">{{ $pageHeading }}</h2>
         <p class="text-muted small mb-0">
-            Control de fotos, registros de campo y videos territoriales. Resguardo seguro con SoftDeletes.
+            @if($isVideoSection)
+                Gestión exclusiva de videos territoriales (MP4, WebM o enlaces YouTube/Vimeo). Resguardo seguro con SoftDeletes.
+            @elseif($isImageSection)
+                Gestión exclusiva de fotografías de la galería comunitaria con optimización WebP automática.
+            @else
+                Control de fotos, registros de campo y videos territoriales. Resguardo seguro con SoftDeletes.
+            @endif
         </p>
     </div>
-    <div>
-        <a href="{{ route('admin.media.create') }}" class="btn btn-admin-primary">
-            <i class="bi bi-cloud-arrow-up me-1"></i> Subir / Registrar Multimedia
-        </a>
+    <div class="d-flex flex-wrap gap-2">
+        @if($isVideoSection)
+            <a href="{{ route('admin.media.create', ['type' => 'video']) }}" class="btn btn-admin-primary">
+                <i class="fa fa-video-camera me-1" aria-hidden="true"></i> Publicar Nuevo Video
+            </a>
+        @elseif($isImageSection)
+            <a href="{{ route('admin.media.create', ['type' => 'image']) }}" class="btn btn-admin-primary">
+                <i class="fa fa-picture-o me-1" aria-hidden="true"></i> Subir Nueva Fotografía
+            </a>
+        @else
+            <a href="{{ route('admin.media.create', ['type' => 'image']) }}" class="btn btn-admin-outline">
+                <i class="fa fa-picture-o me-1" aria-hidden="true"></i> Subir Fotografía
+            </a>
+            <a href="{{ route('admin.media.create', ['type' => 'video']) }}" class="btn btn-admin-primary">
+                <i class="fa fa-video-camera me-1" aria-hidden="true"></i> Publicar Video
+            </a>
+        @endif
     </div>
 </div>
 
@@ -29,7 +56,7 @@
         <form method="GET" action="{{ route('admin.media.index') }}" class="row g-2 align-items-center">
             <div class="col-12 col-md-4">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Buscar por título, categoría o pie de foto..." value="{{ $search }}">
                 </div>
             </div>
@@ -62,11 +89,11 @@
 <div class="admin-card">
     <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h3 class="admin-card-title mb-0">
-            <i class="bi bi-images text-success"></i>
+            <i class="fa fa-picture-o text-success" aria-hidden="true"></i>
             Elementos Audiovisuales Registrados ({{ $mediaItems->total() }})
         </h3>
         <span class="text-muted small">
-            <i class="bi bi-shield-check text-success me-1"></i>Ningún registro es destruido (SoftDelete activo)
+            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i>Ningún registro es destruido (SoftDelete activo)
         </span>
     </div>
     <div class="admin-card-body p-0">
@@ -93,7 +120,7 @@
                                         @else
                                             <img src="{{ $item->thumbnail_url ?: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=300&q=80' }}" alt="{{ $item->title }}" class="w-100 h-100 object-fit-cover opacity-75">
                                             <div class="position-absolute top-50 start-50 translate-middle text-white">
-                                                <i class="bi bi-play-circle-fill fs-5"></i>
+                                                <i class="fa fa-play-circle fs-5" aria-hidden="true"></i>
                                             </div>
                                         @endif
                                     </div>
@@ -106,11 +133,11 @@
                             <td>
                                 @if($item->isImage())
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                        <i class="bi bi-camera me-1"></i>Fotografía
+                                        <i class="fa fa-camera me-1" aria-hidden="true"></i>Fotografía
                                     </span>
                                 @else
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                                        <i class="bi bi-film me-1"></i>Video ({{ $item->duration ?? 'Territorial' }})
+                                        <i class="fa fa-film me-1" aria-hidden="true"></i>Video ({{ $item->duration ?? 'Territorial' }})
                                     </span>
                                 @endif
                             </td>
@@ -122,7 +149,7 @@
                             <td>
                                 @if($item->is_featured)
                                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                                        <i class="bi bi-star-fill text-warning me-1"></i>Portada
+                                        <i class="fa fa-star text-warning me-1" aria-hidden="true"></i>Portada
                                     </span>
                                 @else
                                     <span class="text-muted small">Estándar</span>
@@ -131,15 +158,15 @@
                             <td>
                                 @if($item->trashed())
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-archive-fill me-1"></i>Inactivo (Papelera)
+                                        <i class="fa fa-archive me-1" aria-hidden="true"></i>Inactivo (Papelera)
                                     </span>
                                 @elseif($item->is_visible)
                                     <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-fill me-1"></i>Visible
+                                        <i class="fa fa-eye me-1" aria-hidden="true"></i>Visible
                                     </span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-slash-fill me-1"></i>Oculto
+                                        <i class="fa fa-eye-slash me-1" aria-hidden="true"></i>Oculto
                                     </span>
                                 @endif
                             </td>
@@ -150,22 +177,22 @@
                                         <form action="{{ route('admin.media.toggle-visibility', $item->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-sm {{ $item->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $item->is_visible ? 'Ocultar del portal' : 'Hacer visible' }}">
-                                                <i class="bi {{ $item->is_visible ? 'bi-eye-slash' : 'bi-eye' }}"></i>
+                                            <button type="submit" class="btn btn-sm {{ $item->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $item->is_visible ? 'Ocultar del portal' : 'Hacer visible' }}" aria-label="{{ $item->is_visible ? 'Ocultar del portal' : 'Hacer visible' }}">
+                                                <i class="fa {{ $item->is_visible ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
                                             </button>
                                         </form>
 
                                         <!-- Botón Editar -->
-                                        <a href="{{ route('admin.media.edit', $item->id) }}" class="btn btn-sm btn-outline-primary" title="Editar contenido">
-                                            <i class="bi bi-pencil-square"></i>
+                                        <a href="{{ route('admin.media.edit', $item->id) }}" class="btn btn-sm btn-outline-primary" title="Editar contenido" aria-label="Editar contenido">
+                                            <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
                                         </a>
 
                                         <!-- Botón Inactivar (Soft Delete) -->
                                         <form action="{{ route('admin.media.destroy', $item) }}" method="POST" class="d-inline js-confirm-delete" data-confirm-title="¿Inactivar archivo multimedia?" data-confirm-text="El elemento '{{ $item->title }}' pasará a histórico con SoftDelete y dejará de proyectarse en el portal.">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar con SoftDelete">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar con SoftDelete" aria-label="Inactivar con SoftDelete">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     @else
@@ -174,7 +201,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn btn-sm btn-success" title="Restaurar desde papelera">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar
+                                                <i class="fa fa-undo me-1" aria-hidden="true"></i> Restaurar
                                             </button>
                                         </form>
                                     @endif
@@ -184,7 +211,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-5 text-muted">
-                                <i class="bi bi-camera-video-off fs-1 d-block mb-2"></i>
+                                <i class="fa fa-video-camera fs-1 d-block mb-2" aria-hidden="true"></i>
                                 No se encontraron elementos multimedia con los filtros seleccionados.
                             </td>
                         </tr>

@@ -7,7 +7,7 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.72rem; padding: 3px 10px;">
-                <i class="bi bi-sliders"></i> Portada Principal
+                <i class="fa fa-sliders" aria-hidden="true"></i> Portada Principal
             </span>
             <span class="text-muted small">&bull; Proyección Multimedia del Territorio</span>
         </div>
@@ -18,7 +18,7 @@
     </div>
     <div>
         <a href="{{ route('admin.carousel.create') }}" class="btn btn-admin-primary">
-            <i class="bi bi-plus-circle me-1"></i> Nueva Diapositiva
+            <i class="fa fa-plus-circle me-1" aria-hidden="true"></i> Nueva Diapositiva
         </a>
     </div>
 </div>
@@ -29,7 +29,7 @@
         <form method="GET" action="{{ route('admin.carousel.index') }}" class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Buscar por título, subtítulo o etiqueta..." value="{{ $search }}">
                 </div>
             </div>
@@ -63,11 +63,11 @@
 <div class="admin-card">
     <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h3 class="admin-card-title mb-0">
-            <i class="bi bi-images text-primary"></i>
+            <i class="fa fa-picture-o text-primary" aria-hidden="true"></i>
             Diapositivas Configuradas ({{ $slides->total() }})
         </h3>
         <span class="text-muted small">
-            <i class="bi bi-shield-check text-success me-1"></i>Protección histórica activa (SoftDelete)
+            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i>Protección histórica activa (SoftDelete)
         </span>
     </div>
     <div class="admin-card-body p-0">
@@ -75,10 +75,10 @@
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th style="width: 70px;">Orden</th>
+                        <th style="min-width: 115px;">Fecha</th>
                         <th style="min-width: 250px;">Proyección y Título</th>
                         <th>Tipo</th>
-                        <th>Botones de Acción</th>
+                        <th>Vigencia</th>
                         <th>Estado Portada</th>
                         <th class="text-end" style="min-width: 180px;">Acciones</th>
                     </tr>
@@ -86,9 +86,9 @@
                 <tbody>
                     @forelse($slides as $slide)
                         <tr class="{{ $slide->trashed() ? 'bg-light opacity-75' : '' }}">
-                            <td class="text-center">
-                                <span class="badge bg-secondary-subtle text-dark font-monospace" style="font-size: 0.8rem;">
-                                    #{{ $slide->sort_order }}
+                            <td>
+                                <span class="badge bg-secondary-subtle text-dark font-monospace" style="font-size: 0.78rem;">
+                                    {{ ($slide->starts_at ?? $slide->created_at)?->format('d/m/Y') ?? 'Sin fecha' }}
                                 </span>
                             </td>
                             <td>
@@ -99,11 +99,11 @@
                                         @elseif($slide->isVideo())
                                             <img src="{{ $slide->poster_url ?: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=300&q=80' }}" class="w-100 h-100 object-fit-cover opacity-75">
                                             <div class="position-absolute top-50 start-50 translate-middle text-white">
-                                                <i class="bi bi-play-circle-fill fs-6"></i>
+                                                <i class="fa fa-play-circle fs-6" aria-hidden="true"></i>
                                             </div>
                                         @else
                                             <div class="w-100 h-100 d-flex align-items-center justify-content-center text-white-50" style="background: var(--brand-primary);">
-                                                <i class="bi bi-chat-square-text"></i>
+                                                <i class="fa fa-comment-o" aria-hidden="true"></i>
                                             </div>
                                         @endif
                                     </div>
@@ -118,38 +118,44 @@
                             <td>
                                 @if($slide->isImage())
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                        <i class="bi bi-card-image me-1"></i>Fotografía
+                                        <i class="fa fa-picture-o me-1" aria-hidden="true"></i>Fotografía
                                     </span>
                                 @elseif($slide->isVideo())
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                                        <i class="bi bi-camera-reels me-1"></i>Video
+                                        <i class="fa fa-video-camera me-1" aria-hidden="true"></i>Video
                                     </span>
                                 @else
                                     <span class="badge bg-info-subtle text-info border border-info-subtle">
-                                        <i class="bi bi-file-earmark-text me-1"></i>Editorial
+                                        <i class="fa fa-file-text-o me-1" aria-hidden="true"></i>Editorial
                                     </span>
                                 @endif
                             </td>
                             <td>
-                                <div class="small">
-                                    <span class="text-dark fw-semibold">{{ $slide->primary_button_text ?? 'Sin botón' }}</span>
-                                    @if($slide->secondary_button_text)
-                                        <span class="text-muted"> / {{ $slide->secondary_button_text }}</span>
-                                    @endif
-                                </div>
+                                @if($slide->is_unlimited)
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                                        <i class="fa fa-refresh me-1" aria-hidden="true"></i>Ilimitado
+                                    </span>
+                                @else
+                                    <div class="small fw-semibold text-dark">
+                                        {{ $slide->starts_at?->format('d/m/Y') ?? 'Inicio' }} &rarr; {{ $slide->ends_at?->format('d/m/Y') ?? 'Sin fin' }}
+                                    </div>
+                                    <span class="badge {{ $slide->isCurrentlyActive() ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}" style="font-size: 0.68rem;">
+                                        {{ $slide->isCurrentlyActive() ? 'En fecha activa' : 'Fuera de fecha' }}
+                                    </span>
+                                @endif
                             </td>
                             <td>
                                 @if($slide->trashed())
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-archive-fill me-1"></i>Inactiva (Papelera)
+                                        <i class="fa fa-archive me-1" aria-hidden="true"></i>Inactiva (Papelera)
                                     </span>
                                 @elseif($slide->is_visible)
                                     <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-fill me-1"></i>Visible
+                                        <i class="fa fa-eye me-1" aria-hidden="true"></i>Visible
                                     </span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-slash-fill me-1"></i>Oculta
+                                        <i class="fa fa-eye-slash me-1" aria-hidden="true"></i>Oculta
                                     </span>
                                 @endif
                             </td>
@@ -160,22 +166,22 @@
                                         <form action="{{ route('admin.carousel.toggle-visibility', $slide->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-sm {{ $slide->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $slide->is_visible ? 'Ocultar diapositiva' : 'Hacer visible' }}">
-                                                <i class="bi {{ $slide->is_visible ? 'bi-eye-slash' : 'bi-eye' }}"></i>
+                                            <button type="submit" class="btn btn-sm {{ $slide->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $slide->is_visible ? 'Ocultar diapositiva' : 'Hacer visible' }}" aria-label="{{ $slide->is_visible ? 'Ocultar diapositiva' : 'Hacer visible' }}">
+                                                <i class="fa {{ $slide->is_visible ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
                                             </button>
                                         </form>
 
                                         <!-- Botón Editar -->
-                                        <a href="{{ route('admin.carousel.edit', $slide->id) }}" class="btn btn-sm btn-outline-primary" title="Editar diapositiva">
-                                            <i class="bi bi-pencil-square"></i>
+                                        <a href="{{ route('admin.carousel.edit', $slide->id) }}" class="btn btn-sm btn-outline-primary" title="Editar diapositiva" aria-label="Editar diapositiva">
+                                            <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
                                         </a>
 
                                         <!-- Botón Inactivar (Soft Delete) -->
                                         <form action="{{ route('admin.carousel.destroy', $slide) }}" method="POST" class="d-inline js-confirm-delete" data-confirm-title="¿Inactivar diapositiva?" data-confirm-text="La diapositiva '{{ $slide->title }}' se archivará mediante SoftDelete y dejará de mostrarse en la portada.">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar con SoftDelete">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar con SoftDelete" aria-label="Inactivar con SoftDelete">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     @else
@@ -184,7 +190,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn btn-sm btn-success" title="Restaurar diapositiva desde papelera">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar
+                                                <i class="fa fa-undo me-1" aria-hidden="true"></i> Restaurar
                                             </button>
                                         </form>
                                     @endif
@@ -194,7 +200,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-5 text-muted">
-                                <i class="bi bi-sliders fs-1 d-block mb-2"></i>
+                                <i class="fa fa-sliders fs-1 d-block mb-2" aria-hidden="true"></i>
                                 No se encontraron diapositivas configuradas con los criterios seleccionados.
                             </td>
                         </tr>

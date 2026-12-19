@@ -62,9 +62,14 @@ class MediaItemController extends Controller
     /**
      * Show the form for creating a new media item.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.media.create');
+        $requestedType = $request->query('type');
+        $defaultType = in_array($requestedType, ['image', 'video'], true) ? $requestedType : null;
+
+        return view('admin.media.create', [
+            'defaultType' => $defaultType,
+        ]);
     }
 
     /**
@@ -88,30 +93,39 @@ class MediaItemController extends Controller
         } elseif ($request->hasFile('video_file')) {
             $item->file_url = FileUploadService::storeVideo($request->file('video_file'), 'videos');
         } else {
-            $item->file_url = $validated['file_url'] ?? '';
+            $item->file_url = FileUploadService::normalizeUrl($validated['file_url'] ?? '') ?? '';
         }
 
         if ($request->hasFile('thumbnail_file')) {
             $item->thumbnail_url = FileUploadService::optimizeAndStoreImage($request->file('thumbnail_file'), 'videos', 1280, 720);
         } else {
-            $item->thumbnail_url = $validated['thumbnail_url'] ?? null;
+            $item->thumbnail_url = FileUploadService::normalizeUrl($validated['thumbnail_url'] ?? null);
         }
 
         $item->duration = $validated['duration'] ?? null;
         $item->is_featured = $request->boolean('is_featured', false);
-        $item->is_visible = $request->boolean('is_visible', true);
+        $item->is_visible = true;
         $item->created_by = $user->id;
         $item->save();
+
+        $typeLabel = $item->type === 'video' ? 'Video' : 'Fotografía';
+        $stateLabel = $item->is_visible ? 'Activo / Visible' : 'Inactivo / Oculto';
 
         AuditService::log(
             action: 'crear_multimedia',
             entity: $item,
-            description: "Elemento multimedia ({$item->type}) '{$item->title}' registrado.",
-            properties: ['type' => $item->type, 'category' => $item->category]
+            description: "{$typeLabel} '{$item->title}' publicado ({$stateLabel}).",
+            properties: [
+                'type' => $item->type,
+                'media_type' => $typeLabel,
+                'category' => $item->category,
+                'is_visible' => $item->is_visible,
+                'estado' => $stateLabel,
+            ]
         );
 
-        return redirect()->route('admin.media.index')
-            ->with('success', "El contenido multimedia '{$item->title}' ha sido registrado exitosamente.");
+        return redirect()->route('admin.media.index', ['type' => $item->type])
+            ->with('success', "{$typeLabel} '{$item->title}' publicado exitosamente.");
     }
 
     /**
@@ -144,29 +158,37 @@ class MediaItemController extends Controller
         } elseif ($request->hasFile('video_file')) {
             $item->file_url = FileUploadService::storeVideo($request->file('video_file'), 'videos');
         } else {
-            $item->file_url = $validated['file_url'] ?? '';
+            $item->file_url = FileUploadService::normalizeUrl($validated['file_url'] ?? '') ?? '';
         }
 
         if ($request->hasFile('thumbnail_file')) {
             $item->thumbnail_url = FileUploadService::optimizeAndStoreImage($request->file('thumbnail_file'), 'videos', 1280, 720);
         } else {
-            $item->thumbnail_url = $validated['thumbnail_url'] ?? null;
+            $item->thumbnail_url = FileUploadService::normalizeUrl($validated['thumbnail_url'] ?? null);
         }
 
         $item->duration = $validated['duration'] ?? null;
-        $item->is_featured = $request->boolean('is_featured', false);
-        $item->is_visible = $request->boolean('is_visible', true);
+        $item->is_featured = $request->has('is_featured') ? $request->boolean('is_featured') : $item->is_featured;
+        $item->is_visible = $request->has('is_visible') ? $request->boolean('is_visible') : $item->is_visible;
         $item->save();
+
+        $typeLabel = $item->type === 'video' ? 'Video' : 'Fotografía';
+        $stateLabel = $item->is_visible ? 'Activo / Visible' : 'Inactivo / Oculto';
 
         AuditService::log(
             action: 'actualizar_multimedia',
             entity: $item,
-            description: "Elemento multimedia '{$item->title}' actualizado.",
-            properties: ['type' => $item->type, 'is_visible' => $item->is_visible]
+            description: "{$typeLabel} '{$item->title}' actualizado ({$stateLabel}).",
+            properties: [
+                'type' => $item->type,
+                'media_type' => $typeLabel,
+                'is_visible' => $item->is_visible,
+                'estado' => $stateLabel,
+            ]
         );
 
-        return redirect()->route('admin.media.index')
-            ->with('success', "Contenido multimedia '{$item->title}' actualizado correctamente.");
+        return redirect()->route('admin.media.index', ['type' => $item->type])
+            ->with('success', "{$typeLabel} '{$item->title}' actualizado correctamente.");
     }
 
     /**

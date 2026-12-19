@@ -98,7 +98,7 @@ class DocumentController extends Controller
         $document->file_name = $fileInfo['name'];
         $document->file_size = $fileInfo['size'];
         $document->mime_type = $fileInfo['mime'];
-        $document->is_visible = $request->boolean('is_visible', true);
+        $document->is_visible = true;
         $document->created_by = $request->user()?->id;
         $document->save();
 
@@ -150,7 +150,7 @@ class DocumentController extends Controller
         $document->title = $validated['title'];
         $document->category = $validated['category'];
         $document->description = $validated['description'] ?? null;
-        $document->is_visible = $request->boolean('is_visible', true);
+        $document->is_visible = $request->has('is_visible') ? $request->boolean('is_visible') : $document->is_visible;
 
         if ($request->hasFile('document_file')) {
             // Delete previous file safely

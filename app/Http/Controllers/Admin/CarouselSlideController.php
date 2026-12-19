@@ -48,7 +48,7 @@ class CarouselSlideController extends Controller
             });
         }
 
-        $slides = $query->orderBy('sort_order', 'asc')->orderBy('id', 'desc')->paginate(12)->withQueryString();
+        $slides = $query->ordered()->paginate(12)->withQueryString();
 
         return view('admin.carousel.index', [
             'slides' => $slides,
@@ -80,8 +80,8 @@ class CarouselSlideController extends Controller
         $slide->subtitle = $validated['subtitle'] ?? null;
         $slide->badge_text = $validated['badge_text'] ?? null;
         $slide->type = $validated['type'];
-        $slide->media_url = $validated['media_url'] ?? null;
-        $slide->poster_url = $validated['poster_url'] ?? null;
+        $slide->media_url = FileUploadService::normalizeUrl($validated['media_url'] ?? null);
+        $slide->poster_url = FileUploadService::normalizeUrl($validated['poster_url'] ?? null);
 
         // Process direct media file upload with optimization or weight limits
         if ($request->hasFile('media_file')) {
@@ -98,23 +98,36 @@ class CarouselSlideController extends Controller
 
         $slide->projection_title = $validated['projection_title'] ?? null;
         $slide->primary_button_text = $validated['primary_button_text'] ?? null;
-        $slide->primary_button_url = $validated['primary_button_url'] ?? null;
+        $slide->primary_button_url = FileUploadService::normalizeUrl($validated['primary_button_url'] ?? null);
         $slide->secondary_button_text = $validated['secondary_button_text'] ?? null;
-        $slide->secondary_button_url = $validated['secondary_button_url'] ?? null;
+        $slide->secondary_button_url = FileUploadService::normalizeUrl($validated['secondary_button_url'] ?? null);
         $slide->sort_order = $validated['sort_order'] ?? 0;
-        $slide->is_visible = $request->boolean('is_visible', true);
+        $slide->is_unlimited = $request->boolean('is_unlimited', true);
+        $slide->starts_at = $validated['starts_at'] ?? now()->toDateString();
+        $slide->ends_at = $slide->is_unlimited ? null : ($validated['ends_at'] ?? null);
+        $slide->is_visible = true;
         $slide->created_by = $user->id;
         $slide->save();
+
+        $scheduleLabel = $slide->is_unlimited
+            ? 'Ilimitado'
+            : trim(($slide->starts_at?->format('d/m/Y') ?? 'Inicio').' - '.($slide->ends_at?->format('d/m/Y') ?? 'Sin fin'));
 
         AuditService::log(
             action: 'crear_slide_carrusel',
             entity: $slide,
-            description: "Diapositiva '{$slide->title}' creada para el carrusel principal.",
-            properties: ['type' => $slide->type, 'is_visible' => $slide->is_visible]
+            description: "Diapositiva '{$slide->title}' publicada automáticamente en el carrusel ({$scheduleLabel}).",
+            properties: [
+                'type' => $slide->type,
+                'is_visible' => $slide->is_visible,
+                'is_unlimited' => $slide->is_unlimited,
+                'starts_at' => $slide->starts_at?->toDateString(),
+                'ends_at' => $slide->ends_at?->toDateString(),
+            ]
         );
 
         return redirect()->route('admin.carousel.index')
-            ->with('success', "Diapositiva '{$slide->title}' registrada exitosamente en el carrusel.");
+            ->with('success', "Diapositiva '{$slide->title}' publicada automáticamente en el carrusel.");
     }
 
     /**
@@ -141,8 +154,8 @@ class CarouselSlideController extends Controller
         $slide->subtitle = $validated['subtitle'] ?? null;
         $slide->badge_text = $validated['badge_text'] ?? null;
         $slide->type = $validated['type'];
-        $slide->media_url = $validated['media_url'] ?? null;
-        $slide->poster_url = $validated['poster_url'] ?? null;
+        $slide->media_url = FileUploadService::normalizeUrl($validated['media_url'] ?? null);
+        $slide->poster_url = FileUploadService::normalizeUrl($validated['poster_url'] ?? null);
 
         // Process direct media file upload with optimization or weight limits
         if ($request->hasFile('media_file')) {
@@ -158,19 +171,40 @@ class CarouselSlideController extends Controller
         }
 
         $slide->projection_title = $validated['projection_title'] ?? null;
-        $slide->primary_button_text = $validated['primary_button_text'] ?? null;
-        $slide->primary_button_url = $validated['primary_button_url'] ?? null;
-        $slide->secondary_button_text = $validated['secondary_button_text'] ?? null;
-        $slide->secondary_button_url = $validated['secondary_button_url'] ?? null;
-        $slide->sort_order = $validated['sort_order'] ?? 0;
-        $slide->is_visible = $request->boolean('is_visible', true);
+        if (array_key_exists('primary_button_text', $validated)) {
+            $slide->primary_button_text = $validated['primary_button_text'];
+        }
+        if (array_key_exists('primary_button_url', $validated)) {
+            $slide->primary_button_url = FileUploadService::normalizeUrl($validated['primary_button_url']);
+        }
+        if (array_key_exists('secondary_button_text', $validated)) {
+            $slide->secondary_button_text = $validated['secondary_button_text'];
+        }
+        if (array_key_exists('secondary_button_url', $validated)) {
+            $slide->secondary_button_url = FileUploadService::normalizeUrl($validated['secondary_button_url']);
+        }
+        $slide->sort_order = $validated['sort_order'] ?? $slide->sort_order;
+        $slide->is_unlimited = $request->boolean('is_unlimited', false);
+        $slide->starts_at = $validated['starts_at'] ?? $slide->starts_at ?? now()->toDateString();
+        $slide->ends_at = $slide->is_unlimited ? null : ($validated['ends_at'] ?? null);
+        $slide->is_visible = $request->has('is_visible') ? $request->boolean('is_visible') : $slide->is_visible;
         $slide->save();
+
+        $scheduleLabel = $slide->is_unlimited
+            ? 'Ilimitado'
+            : trim(($slide->starts_at?->format('d/m/Y') ?? 'Inicio').' - '.($slide->ends_at?->format('d/m/Y') ?? 'Sin fin'));
 
         AuditService::log(
             action: 'actualizar_slide_carrusel',
             entity: $slide,
-            description: "Diapositiva '{$slide->title}' del carrusel actualizada.",
-            properties: ['type' => $slide->type, 'is_visible' => $slide->is_visible]
+            description: "Diapositiva '{$slide->title}' del carrusel actualizada ({$scheduleLabel}).",
+            properties: [
+                'type' => $slide->type,
+                'is_visible' => $slide->is_visible,
+                'is_unlimited' => $slide->is_unlimited,
+                'starts_at' => $slide->starts_at?->toDateString(),
+                'ends_at' => $slide->ends_at?->toDateString(),
+            ]
         );
 
         return redirect()->route('admin.carousel.index')

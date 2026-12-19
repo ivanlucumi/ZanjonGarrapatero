@@ -7,7 +7,7 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.72rem; padding: 3px 10px;">
-                <i class="bi bi-newspaper"></i> CMS Territorial
+                <i class="fa fa-newspaper-o" aria-hidden="true"></i> CMS Territorial
             </span>
             <span class="text-muted small">&bull; Actualidad del Consejo Comunitario</span>
         </div>
@@ -16,9 +16,12 @@
             Administra las publicaciones del portal público. Controla la visibilidad y resguarda el histórico con SoftDeletes.
         </p>
     </div>
-    <div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('admin.publication-categories.index') }}" class="btn btn-admin-outline">
+            <i class="fa fa-tags me-1" aria-hidden="true"></i> Categorías (Noticias / Eventos / Comunicados)
+        </a>
         <a href="{{ route('admin.publications.create') }}" class="btn btn-admin-primary">
-            <i class="bi bi-plus-circle me-1"></i> Nueva Publicación
+            <i class="fa fa-plus-circle me-1" aria-hidden="true"></i> Nueva Publicación
         </a>
     </div>
 </div>
@@ -29,7 +32,7 @@
         <form method="GET" action="{{ route('admin.publications.index') }}" class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted" aria-hidden="true"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Buscar por título, contenido o resumen..." value="{{ $search }}">
                 </div>
             </div>
@@ -44,11 +47,9 @@
             <div class="col-6 col-md-2">
                 <select name="category" class="form-select">
                     <option value="">Todas las categorías</option>
-                    <option value="Comunicado" {{ $category === 'Comunicado' ? 'selected' : '' }}>Comunicado</option>
-                    <option value="Noticia" {{ $category === 'Noticia' ? 'selected' : '' }}>Noticia</option>
-                    <option value="Asamblea" {{ $category === 'Asamblea' ? 'selected' : '' }}>Asamblea</option>
-                    <option value="Territorio" {{ $category === 'Territorio' ? 'selected' : '' }}>Territorio</option>
-                    <option value="Cultura" {{ $category === 'Cultura' ? 'selected' : '' }}>Cultura</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->name }}" {{ $category === $cat->name ? 'selected' : '' }}>{{ $cat->name }}</option>
+                    @endforeach
                 </select>
             </div>
             <div class="col-12 col-md-2 d-flex gap-2">
@@ -65,11 +66,11 @@
 <div class="admin-card">
     <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h3 class="admin-card-title mb-0">
-            <i class="bi bi-file-earmark-text text-primary"></i>
+            <i class="fa fa-file-text-o text-primary" aria-hidden="true"></i>
             Listado de Artículos y Noticias ({{ $publications->total() }})
         </h3>
         <span class="text-muted small">
-            <i class="bi bi-shield-check text-success me-1"></i>Política de no borrado permanente activa (SoftDelete)
+            <i class="fa fa-shield text-success me-1" aria-hidden="true"></i>Política de no borrado permanente activa (SoftDelete)
         </span>
     </div>
     <div class="admin-card-body p-0">
@@ -94,7 +95,7 @@
                                         <img src="{{ $pub->image_url }}" alt="{{ $pub->title }}" class="rounded-3 object-fit-cover shadow-sm" style="width: 50px; height: 50px;">
                                     @else
                                         <div class="rounded-3 bg-secondary-subtle d-flex align-items-center justify-content-center text-muted" style="width: 50px; height: 50px;">
-                                            <i class="bi bi-image fs-5"></i>
+                                            <i class="fa fa-picture-o fs-5" aria-hidden="true"></i>
                                         </div>
                                     @endif
                                     <div>
@@ -112,15 +113,15 @@
                             <td>
                                 @if($pub->trashed())
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-archive-fill me-1"></i>Inactivo (Papelera)
+                                        <i class="fa fa-archive me-1" aria-hidden="true"></i>Inactivo (Papelera)
                                     </span>
                                 @elseif($pub->is_visible)
                                     <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-fill me-1"></i>Visible al Público
+                                        <i class="fa fa-eye me-1" aria-hidden="true"></i>Visible al Público
                                     </span>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.75rem;">
-                                        <i class="bi bi-eye-slash-fill me-1"></i>Oculto
+                                        <i class="fa fa-eye-slash me-1" aria-hidden="true"></i>Oculto
                                     </span>
                                 @endif
                             </td>
@@ -131,11 +132,11 @@
                             <td>
                                 @if($pub->trashed())
                                     <span class="text-danger small" title="Inactivado el {{ $pub->deleted_at }}">
-                                        <i class="bi bi-clock-history"></i> {{ $pub->deleted_at->format('d/m/Y H:i') }}
+                                        <i class="fa fa-history" aria-hidden="true"></i> {{ $pub->deleted_at->format('d/m/Y H:i') }}
                                     </span>
                                 @else
                                     <span class="text-success small">
-                                        <i class="bi bi-check2-circle"></i> Activo en BD
+                                        <i class="fa fa-check-circle-o" aria-hidden="true"></i> Activo en BD
                                     </span>
                                 @endif
                             </td>
@@ -146,22 +147,22 @@
                                         <form action="{{ route('admin.publications.toggle-visibility', $pub->id) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-sm {{ $pub->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $pub->is_visible ? 'Ocultar del portal' : 'Hacer visible en portal' }}">
-                                                <i class="bi {{ $pub->is_visible ? 'bi-eye-slash' : 'bi-eye' }}"></i>
+                                            <button type="submit" class="btn btn-sm {{ $pub->is_visible ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $pub->is_visible ? 'Ocultar del portal' : 'Hacer visible en portal' }}" aria-label="{{ $pub->is_visible ? 'Ocultar del portal' : 'Hacer visible en portal' }}">
+                                                <i class="fa {{ $pub->is_visible ? 'fa-eye-slash' : 'fa-eye' }}" aria-hidden="true"></i>
                                             </button>
                                         </form>
 
                                         <!-- Botón Editar -->
-                                        <a href="{{ route('admin.publications.edit', $pub->id) }}" class="btn btn-sm btn-outline-primary" title="Editar contenido">
-                                            <i class="bi bi-pencil-square"></i>
+                                        <a href="{{ route('admin.publications.edit', $pub->id) }}" class="btn btn-sm btn-outline-primary" title="Editar contenido" aria-label="Editar contenido">
+                                            <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
                                         </a>
 
                                         <!-- Botón Inactivar (Soft Delete) -->
                                         <form action="{{ route('admin.publications.destroy', $pub) }}" method="POST" class="d-inline js-confirm-delete" data-confirm-title="¿Inactivar publicación?" data-confirm-text="La noticia '{{ $pub->title }}' pasará a histórico mediante SoftDelete y no se perderá su información.">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar con SoftDelete">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Inactivar con SoftDelete" aria-label="Inactivar con SoftDelete">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     @else
@@ -170,7 +171,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn btn-sm btn-success" title="Restaurar publicación desde papelera">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar
+                                                <i class="fa fa-undo me-1" aria-hidden="true"></i> Restaurar
                                             </button>
                                         </form>
                                     @endif
@@ -180,7 +181,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-5 text-muted">
-                                <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+                                <i class="fa fa-book fs-1 d-block mb-2" aria-hidden="true"></i>
                                 No se encontraron publicaciones registradas con los criterios seleccionados.
                             </td>
                         </tr>

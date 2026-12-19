@@ -7,7 +7,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['survey_id', 'user_id', 'answers', 'notes', 'status'])]
+#[Fillable([
+    'survey_id',
+    'survey_code',
+    'user_id',
+    'respondent_name',
+    'respondent_email',
+    'ip_address',
+    'answers',
+    'notes',
+    'status',
+    'response_year',
+    'response_month',
+    'response_day',
+    'responded_at',
+])]
 class SurveyResponse extends Model
 {
     use HasFactory;
@@ -21,6 +35,10 @@ class SurveyResponse extends Model
     {
         return [
             'answers' => 'array',
+            'response_year' => 'integer',
+            'response_month' => 'integer',
+            'response_day' => 'integer',
+            'responded_at' => 'datetime',
         ];
     }
 

@@ -12,13 +12,16 @@
 
     @include('partials.seo-meta')
 
-    <!-- Preconnect & Fonts -->
+    <!-- Preconnect & Fonts (Manrope) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-    <!-- Bootstrap 5.3 & Icons CDN -->
+    <!-- Bootstrap 5.3 & Font Awesome 4.7.0 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 
     <!-- Configuración Central de los 3 Colores Principales -->
     <link href="{{ asset('css/theme-colors.css') }}" rel="stylesheet">
@@ -44,7 +47,7 @@
                     </span>
                 </a>
                 <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#appNavigation" aria-controls="appNavigation" aria-expanded="false" aria-label="Abrir menú de navegación">
-                    <i class="bi bi-list fs-2"></i>
+                    <i class="fa fa-bars fs-2" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -88,14 +91,14 @@
 
                     <li class="nav-item ms-lg-2">
                         <a class="nav-link nav-cta {{ request()->routeIs('contacto') ? 'active' : '' }}" href="{{ route('contacto') }}">
-                            Contáctanos <i class="bi bi-arrow-up-right ms-1"></i>
+                            Contáctanos <i class="fa fa-external-link ms-1" aria-hidden="true"></i>
                         </a>
                     </li>
 
                     @if (Route::has('login'))
                         <li class="nav-item ms-lg-2">
                             <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ Auth::check() ? route(Auth::user()->role->dashboardRoute()) : route('login') }}">
-                                <i class="bi bi-box-arrow-in-right me-1"></i>{{ __('Ingresar') }}
+                                <i class="fa fa-sign-in me-1" aria-hidden="true"></i>{{ __('Ingresar') }}
                             </a>
                         </li>
                     @endif
@@ -104,7 +107,7 @@
                         @if (Route::has('register'))
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}" href="{{ route('register') }}">
-                                    <i class="bi bi-person-plus me-1"></i>{{ __('Registro') }}
+                                    <i class="fa fa-user-plus me-1" aria-hidden="true"></i>{{ __('Registro') }}
                                 </a>
                             </li>
                         @endif
@@ -158,22 +161,22 @@
     <!-- Floating Social Media Bar (Centro-Derecha de la Pantalla con Colores Idénticos) -->
     <aside class="floating-social-dock" aria-label="Redes sociales comunitarias flotantes">
         <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-fb" title="Facebook Oficial" aria-label="Facebook">
-            <i class="bi bi-facebook"></i>
+            <i class="fa fa-facebook" aria-hidden="true"></i>
         </a>
         <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-ig" title="Instagram Oficial" aria-label="Instagram">
-            <i class="bi bi-instagram"></i>
+            <i class="fa fa-instagram" aria-hidden="true"></i>
         </a>
         <a href="https://wa.me/573150000000" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-wa" title="WhatsApp Comunitario" aria-label="WhatsApp">
-            <i class="bi bi-whatsapp"></i>
+            <i class="fa fa-whatsapp" aria-hidden="true"></i>
         </a>
         <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-yt" title="YouTube Oficial" aria-label="YouTube">
-            <i class="bi bi-youtube"></i>
+            <i class="fa fa-youtube-play" aria-hidden="true"></i>
         </a>
         <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-x" title="X (Twitter) Oficial" aria-label="X (Twitter)">
-            <i class="bi bi-twitter-x"></i>
+            <i class="fa fa-twitter" aria-hidden="true"></i>
         </a>
         <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-icon-nav social-tt" title="TikTok Oficial" aria-label="TikTok">
-            <i class="bi bi-tiktok"></i>
+            <i class="fa fa-music" aria-hidden="true"></i>
         </a>
     </aside>
 
